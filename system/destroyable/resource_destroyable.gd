@@ -1,0 +1,1 @@
+class_name @export var texture:Texture2D@export var particle:ResourceParticle
