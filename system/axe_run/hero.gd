@@ -29,3 +29,35 @@ var power_time := 0.0
 var bonus_heart := false
 var aura_clock := 0.0
 var step_distance := 0.0
+var slow_timer := 0.0
+
+
+func _ready() -> void:
+	speed = 112.0
+	acceleration = 1250.0
+	deceleration = 1250.0
+	collision_layer = 2
+	collision_mask = 1
+	held_axe = Sprite2D.new()
+	held_axe.texture = AXE_READY
+	add_child(held_axe)
+
+
+func _physics_process(delta: float) -> void:
+	if not active:
+		velocity = Vector2.ZERO
+		return
+	invulnerable = maxf(0.0, invulnerable - delta)
+	throw_pose = maxf(0.0, throw_pose - delta)
+	var had_power := power_time > 0.0
+	power_time = maxf(0.0, power_time - delta)
+	if had_power and power_time <= 0.0:
+		charge_ended.emit()
+	if power_time <= 0.0:
+		bonus_heart = false
+	aura_clock += delta
+	queue_redraw()
+	dash_remaining = maxf(0.0, dash_remaining - delta)
+	dash_cooldown = maxf(0.0, dash_cooldown - delta)
+	slow_timer = maxf(0.0, slow_timer - delta)
+	var keyboard := Vector2(
