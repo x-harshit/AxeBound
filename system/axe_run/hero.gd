@@ -61,3 +61,35 @@ func _physics_process(delta: float) -> void:
 	dash_cooldown = maxf(0.0, dash_cooldown - delta)
 	slow_timer = maxf(0.0, slow_timer - delta)
 	var keyboard := Vector2(
+		float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
+		float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W))
+	)
+	move_vector = (Input.get_vector("move_left", "move_right", "move_up", "move_down") + keyboard).limit_length()
+	var aim := hand_position().direction_to(get_global_mouse_position())
+	if aim != Vector2.ZERO:
+		aim_direction = aim
+	if dash_remaining > 0.0:
+		velocity = dash_direction * 315.0
+		move_and_slide()
+	else:
+		speed = 112.0
+		if slow_timer > 0.0:
+			speed *= 0.68
+		if charging:
+			speed *= 0.79
+		var previous := global_position		super._physics_process(delta)
+		step_distance += previous.distance_to(global_position)
+		if step_distance >= 15.0:
+			step_distance -= 15.0
+			stepped.emit(global_position)
+	sprite.direction = aim_direction	if throw_pose > 0.0:
+		sprite.anim = SpriteCharacter.Anim.boss_attack	sprite.modulate.a = 0.47 if invulnerable > 0.0 and int(invulnerable * 17.0) % 2 == 1 else 1.0
+	held_axe.visible = axe_in_hand	held_axe.show_behind_parent = aim_direction.y > -0.2
+	held_axe.position = Vector2(0, -6) + aim_direction * 8.0
+	held_axe.rotation = aim_direction.angle() + PI * 0.5
+	var gold := Color(1.28, 1.13, 0.70)
+	held_axe.modulate = Color.WHITE.lerp(gold, charge_progress)
+	if charging:
+		held_axe.rotation -= sin(charge_progress * PI * 0.5) * 1.05
+		held_axe.position.y -= charge_progress * 5.0
+
