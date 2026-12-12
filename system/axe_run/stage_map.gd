@@ -15,3 +15,21 @@ const TILE_SIZE := 16
 @export var boss_idle: Texture2D
 @export var boss_attack: Texture2D
 @export var boss_frame_size: int
+@export var music: AudioStreamOggVorbis
+
+@onready var obstacles: Node2D = $Scenery
+@onready var spawn: Marker2D = $Markers/Player
+@onready var boss_spawn: Marker2D = $Markers/Boss
+@onready var portal_spawn: Marker2D = $Markers/Portal
+@onready var mob_spawns: Node2D = $Markers/Mobs
+@onready var paths: TileMapLayer = $Paths
+@onready var map_rect := Rect2(Vector2.ZERO, Vector2(dimensions * TILE_SIZE))
+
+var obstacle_rects: Array[Rect2] = []
+var navigation := AStarGrid2D.new()
+
+
+func _ready() -> void:
+	navigation.region = Rect2i(Vector2i.ZERO, dimensions)
+	navigation.cell_size = Vector2.ONE * TILE_SIZE
+	navigation
