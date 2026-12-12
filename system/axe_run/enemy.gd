@@ -30,3 +30,35 @@ var chilled_unless := 0.0
 var burn_until := 0.0
 var next_burn_pulse := 0.0
 var max_health := 2
+var health := 2
+var hit_radius := 8.0
+var walk_speed := 33.0
+var frame_size := 16
+
+var sprite: Sprite2D
+var motion_clock := 0.0
+var contact_clock := 0.35
+var attack_clock := 2.4
+var windup := 0.0
+var windup_length := 0.76
+var attack_pose := 0.0
+var attack_direction := Vector2.DOWN
+var attack_target := Vector2.ZERO
+var path_clock := 0.0
+var route := PackedVector2Array()
+var flash_time := 0.0
+var spawn_time := 0.38
+var knockback := Vector2.ZERO
+var death_time := 0.0
+var threat_points := PackedVector2Array()
+
+
+func _ready() -> void:
+	health = max_health
+	collision_layer = 0
+	collision_mask = 1
+	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
+	var body_shape := CollisionShape2D.new()
+	var circle := CircleShape2D.new()
+	circle.radius = 6.0 if not boss else 9.0
+	body_shape.shape = circle
