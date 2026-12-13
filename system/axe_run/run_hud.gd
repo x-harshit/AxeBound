@@ -35,3 +35,40 @@ var aim_guide := true
 var loading_preferences := false
 var settings_page: PanelContainer
 var menu_page: HBoxContainer
+var controls_card: PanelContainer
+var settings_button: Button
+var settings_back: Button
+var music_slider: HSlider
+var effects_slider: HSlider
+var fullscreen_check: CheckBox
+var aim_check: CheckBox
+var boss_panel: Panel
+var boss_label: Label
+var boss_bar: ProgressBar
+var minimap: AxeMinimap
+var overlay: ColorRect
+var overlay_title: Label
+var overlay_tag: Label
+var overlay_body: Label
+var primary: Button
+var secondary: Button
+var banner: Panel
+var banner_title: Label
+var banner_message: Label
+var veil: ColorRect
+var banner_tween: Tween
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	field_ui = Control.new()
+	field_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(field_ui)
+	field_ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	build_field_ui()
+	build_overlay()
+	load_preferences()
+	veil = ColorRect.new()
+	veil.color = Color(0.06, 0.12, 0.11)
+	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	veil.modulate.a = 0.0
