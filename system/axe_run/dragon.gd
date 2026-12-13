@@ -58,3 +58,23 @@ func follow_hero(delta: float, direct: Vector2, multiplier := 1.0) -> void:
 		return	var side := -1.0 if phase_number == 2 else 1.0
 	var adjust := clampf((distance - 73.0) / 45.0, -0.8, 0.8)
 	var orbit := (direct.orthogonal() * side + direct * adjust).normalized()
+	velocity = orbit * walk_speed * multiplier	if move_and_slide():
+		super.follow_hero(delta, direct, multiplier)
+
+
+func next_move() -> Move:
+	attack_count += 1
+	match phase_number:
+		1:
+			return Move.FLAME if attack_count % 2 else Move.POUNCE		2:
+			return Move.STONE if attack_count % 2 else Move.THUNDER		_:
+			var options: Array[Move] = [Move.THUNDER, Move.POUNCE, Move.FLAME]
+			return options[attack_count % options.size()]
+
+
+func animate_body(facing: Vector2) -> void:
+	var direction := facing if windup > 0.0 or velocity.length_squared() > 1.0 else velocity.normalized()
+	heading = heading.lerp(direction, 0.075).normalized()
+	if heading == Vector2.ZERO:
+		heading = Vector2.DOWN	var flank := heading.orthogonal()
+	var lift := 
