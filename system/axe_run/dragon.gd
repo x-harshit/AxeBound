@@ -38,3 +38,23 @@ func _ready() -> void:
 
 func hit_center() -> Vector2:
 	return global_position + Vector2(0, -18)
+
+
+func attack_interval() -> float:
+	return 1.68 - 0.33 * (phase_number - 1)
+
+
+func combat_phase() -> int:
+	if health * 3 <= max_health:
+		return 3
+	if health * 3 <= max_health * 2:
+		return 2
+
+
+func follow_hero(delta: float, direct: Vector2, multiplier := 1.0) -> void:
+	var distance := global_position.distance_to(hero.global_position)
+	if distance > 127.0:
+		super.follow_hero(delta, direct, multiplier)
+		return	var side := -1.0 if phase_number == 2 else 1.0
+	var adjust := clampf((distance - 73.0) / 45.0, -0.8, 0.8)
+	var orbit := (direct.orthogonal() * side + direct * adjust).normalized()
