@@ -62,3 +62,35 @@ func _ready() -> void:
 	var circle := CircleShape2D.new()
 	circle.radius = 6.0 if not boss else 9.0
 	body_shape.shape = circle
+	add_child(body_shape)
+	sprite = Sprite2D.new()
+	sprite.texture = skins
+	sprite.hframes = skins.get_width() / frame_size
+	sprite.vframes = skins.get_height() / frame_size
+	sprite.position.y = -4.0 if not boss else -frame_size * 0.28
+	add_child(sprite)
+
+
+func chill() -> void:
+	chilled_unless = motion_clock + (0.85 if boss else 1.35)
+
+
+func ignite() -> void:
+	if burn_until <= motion_clock:
+		next_burn_pulse = motion_clock + 0.42
+	burn_until = motion_clock + 1.30
+
+
+func is_alive() -> bool:
+	return health > 0 and not is_queued_for_deletion()
+
+
+func hit_center() -> Vector2:
+	return global_position + Vector2(0, -4 if not boss else -frame_size * 0.30)
+
+
+func take_axe_hit(origin: Vector2, damage := 1) -> void:
+	if not is_alive():
+		return
+	health = maxi(0, health - damage)
+	if boss and health:
