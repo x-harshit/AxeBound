@@ -28,3 +28,13 @@ const PALETTES := [
 
 var flow := Flow.TITLE
 var resume_flow := Flow.WAVE
+var stage_index := 0
+var wave_index := -1
+var stage: AxeStageMap
+var hero: AxeHero
+var axe: ReturningAxe
+var effects: AxeRunEffects
+var camera: Camera2D
+var enemy_list: Node2D
+var arena: Node2D
+var hud: AxeRunHud
