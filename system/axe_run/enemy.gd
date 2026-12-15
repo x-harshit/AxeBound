@@ -94,3 +94,35 @@ func take_axe_hit(origin: Vector2, damage := 1) -> void:
 		return
 	health = maxi(0, health - damage)
 	if boss and health:
+		var next_phase := combat_phase()
+		if next_phase != phase_number:
+			phase_number = next_phase
+			phase_changed.emit(phase_number)
+	flash_time = 0.16
+	if not boss:
+		knockback = origin.direction_to(global_position) * 88.0
+	if not health:
+		death_time = 0.27 if not boss else 0.80
+		windup = 0.0
+		defeated.emit(self)
+
+
+func _physics_process(delta: float) -> void:
+	motion_clock += delta
+	if not is_alive():
+		death_time -= delta
+		modulate.a = clampf(death_time / (0.80 if boss else 0.27), 0.0, 1.0)
+		if death_time <= 0.0:
+			queue_free()
+		queue_redraw()
+		return
+	if not hero.active:
+		return
+	if motion_clock < burn_until and motion_clock >= next_burn_pulse:
+		next_burn_pulse += 0.42
+		take_axe_hit(global_position)
+		if not is_alive():
+			return
+	spawn_time = maxf(0.0, spawn_time - delta)
+	flash_time = maxf(0.0, flash_time - delta)
+	attack_pose = maxf(0.0, attac
