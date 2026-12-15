@@ -48,3 +48,13 @@ var coins := 0
 var checkpoint_coins := 0
 var checkpoint_health := AxeHero.MAX_HEALTH
 var mobs_defeated := 0
+var dragon_pending := false
+var blades_out := 0
+var charge_time := 0.0
+var charge_cooldown := 0.0
+var charge_goal := 0.85
+var auto_release_charge := false
+var spawn_slot := 0
+var spawn_markers: Array[Node] = []
+
+
