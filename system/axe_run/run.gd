@@ -58,3 +58,13 @@ var spawn_slot := 0
 var spawn_markers: Array[Node] = []
 
 
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	hud = AxeRunHud.new()
+	add_child(hud)
+	hud.primary_pressed.connect(on_primary_pressed)
+	hud.secondary_pressed.connect(on_secondary_pressed)
+	hud.pause_pressed.connect(toggle_pause)
+	sound = AxeRunAudio.new()
+	add_child(sound)
