@@ -38,3 +38,43 @@ func shot(at: Vector2, velocity: Vector2, color: Color, damage: int) -> void:
 func elemental_zone(at: Vector2, move: AxeEnemy.Move, radius: float, damage: int, delay: float) -> void:
 	if not bounds.grow(-7.0).has_point(at):
 		return
+	var duration := 1.75 if move == AxeEnemy.Move.FROST or move == AxeEnemy.Move.FLAME else 0.56
+	hazards.append({
+		"position": at, "move": move, "radius": radius, "damage": damage,
+		"age": -delay, "duration": duration,
+	})
+
+
+func step_hazards(delta: float) -> void:
+	# Death can clear all attacks synchronously through the hero signal.
+	for hazard in hazards.duplicate():
+		var just_activated: bool = hazard.age <= 0.0 and hazard.age + delta > 0.0
+		hazard.age += delta
+		if just_activated:
+			element_activated.emit(hazard.move, hazard.position, hazard.damage)
+		if hazard.age >= hazard.duration:
+			hazards.erase(hazard)
+		elif hazard.damage > 0 and hazard.age > 0.05 and hero.active and hero.global_position.distance_to(hazard.position) <= hazard.radius:
+			hero.receive_damage(hazard.damage)
+			if hazard.move == AxeEnemy.Move.FROST or hazard.move == AxeEnemy.Move.ROOTS:
+				hero.slow_timer = maxf(hero.slow_timer, 0.35)
+
+
+func _physics_process(delta: float) -> void:
+	time += delta
+	step_hazards(delta)
+	for index in range(shots.size() - 1, -1, -1):
+		var item := shots[index]
+		var start: Vector2 = item.position
+		var destination: Vector2 = start + item.velocity * delta
+		var wall := get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(start, destination, 1))
+		var end: Vector2 = destination if wall.is_empty() else wall.position
+		var near := Geometry2D.get_closest_point_to_segment(hero.hand_position(), start, end)
+		item.life -= delta
+		if hero.active and near.distance_squared_to(hero.hand_position()) < 81.0:
+			shots.remove_at(index)
+			shot_collided.emit(near)
+			hero.receive_damage(item.damage)
+			if not hero.active:
+				break
+		elif item.life 
