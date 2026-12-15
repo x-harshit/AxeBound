@@ -93,3 +93,35 @@ func _physics_process(delta: float) -> void:
 		held_axe.rotation -= sin(charge_progress * PI * 0.5) * 1.05
 		held_axe.position.y -= charge_progress * 5.0
 
+
+func dash() -> void:
+	if not active or dash_cooldown > 0.0:
+		return	dash_direction = move_vector.normalized() if move_vector != Vector2.ZERO else aim_direction	dash_remaining = 0.17
+	dash_cooldown = DASH_COOLDOWN	invulnerable = maxf(invulnerable, 0.22)
+	dashed.emit()
+
+
+func restore_health(amount: int) -> void:
+	health = mini(MAX_HEALTH, health + amount)
+
+
+func hand_position() -> Vector2:
+	return global_position + Vector2(0, -6)
+
+
+func receive_damage(amount: int) -> void:
+	if not active or invulnerable > 0.0:
+		return	if power_time > 0.0 and bonus_heart:
+		bonus_heart = false		amount -= 1
+		shield_broken.emit()
+	health = maxi(0, health - amount)
+	invulnerable = 0.85
+	hurt.emit(amount)
+	if not health:
+		active = false		sprite.anim = SpriteCharacter.Anim.dashed		fell.emit()
+
+
+
+func _draw() -> void:
+	if not charging and power_time >= 0.0:
+		re
