@@ -38,3 +38,13 @@ var camera: Camera2D
 var enemy_list: Node2D
 var arena: Node2D
 var hud: AxeRunHud
+var sound: AxeRunAudio
+var boss: AxeEnemy
+var enemies_alive := 0
+var to_dispatch := 0
+var wave_clock := 0.0
+var loot_layer: Node2D
+var coins := 0
+var checkpoint_coins := 0
+var checkpoint_health := AxeHero.MAX_HEALTH
+var mobs_defeated := 0
