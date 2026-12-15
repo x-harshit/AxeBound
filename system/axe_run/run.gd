@@ -68,3 +68,13 @@ func _ready() -> void:
 	hud.pause_pressed.connect(toggle_pause)
 	sound = AxeRunAudio.new()
 	add_child(sound)
+	hud.menu_sound.connect(sound.play_cue)
+	load_stage(0)
+	show_title()
+
+
+func load_stage(index: int, red_hearts := AxeHero.MAX_HEALTH, power_left := 0.0, yellow_filled := false) -> void:
+	sound.reset_world()
+	if is_instance_valid(arena):
+		remove_child(arena)
+		arena.
