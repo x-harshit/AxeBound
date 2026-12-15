@@ -72,3 +72,40 @@ func _ready() -> void:
 	veil.color = Color(0.06, 0.12, 0.11)
 	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	veil.modulate.a = 0.0
+	add_child(veil)
+	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+
+func build_field_ui() -> void:
+	var journal := make_panel(field_ui, Vector2(18, 18), Vector2(328, 142))
+	map_name = make_label(journal, "", Vector2(16, 11), 22, CREAM)
+	objective = make_label(journal, "", Vector2(16, 79), 17, MUTED, false)
+	objective.size.x = 296.0
+	objective.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	for index in AxeHero.MAX_HEALTH:
+		var heart := TextureRect.new()
+		heart.texture = AtlasTexture.new()
+		heart.texture.atlas = HEART
+		heart.texture.region = Rect2(64, 0, 16, 16)
+		heart.position = Vector2(15 + index * 28, 46)
+		heart.size = Vector2(26, 26)
+		heart.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		heart.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		heart.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		heart.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		journal.add_child(heart)
+		heart_icons.append(heart)
+	charge_heart = heart_icons.back().duplicate() as TextureRect
+	charge_heart.position.x += 28.0
+	charge_heart.texture = charge_heart.texture.duplicate()
+	var yellow := ShaderMaterial.new()
+	yellow.shader = preload("res://system/axe_run/charge_heart.gdshader")
+	charge_heart.material = yellow
+	journal.add_child(charge_heart)
+	charge_heart.hide()
+	coins_label = make_label(journal, "", Vector2(37, 105), 18, GOLD, false)
+	var coin := TextureRect.new()
+	var coin_atlas := AtlasTexture.new()
+	coin_atlas.atlas = AxeLoot.COIN_ART
+	coin_atlas.region = Rect2(10, 0, 10, 10)
+	coin.t
