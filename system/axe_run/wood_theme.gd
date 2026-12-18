@@ -34,4 +34,13 @@ static func skin_button(button: Button) -> void:
 	button.add_theme_stylebox_override("normal", slice(BUTTON, 12, 6, 9))
 	button.add_theme_stylebox_override("hover", slice(HOVER, 12, 6, 9))
 	button.add_theme_stylebox_override("pressed", slice(PRESS, 12, 6, 9))
-	button.add_theme_stylebox_override("disabled", slice(DISABLED, 12, 6,
+	button.add_theme_stylebox_override("disabled", slice(DISABLED, 12, 6, 9))
+	button.add_theme_stylebox_override("focus", slice(FOCUS, 7, 7))
+
+
+static func skin_slider(slider: HSlider) -> void:
+	slider.add_theme_stylebox_override("slider", slice(DARK, 8, 8, 6))
+	slider.add_theme_stylebox_override("grabber_area", slice(FILL, 7, 7, 6))
+	slider.add_theme_stylebox_override("grabber_area_highlight", slice(BRIGHT_FILL, 7, 7, 6))
+	slider.add_theme_icon_override("grabber", GRAB)
+	slider.add_theme_icon_override("grabber_highlight", GRAB_HOVER)

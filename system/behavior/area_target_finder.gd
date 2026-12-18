@@ -15,4 +15,6 @@ func on_body_entered(body):
 	parent.target = body
 
 
-func on_body_exit
+func on_body_exited(body):
+	if parent.target == body:
+		parent.target = null

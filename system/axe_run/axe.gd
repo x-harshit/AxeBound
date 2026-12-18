@@ -110,4 +110,46 @@ func _physics_process(delta: float) -> void:
 			phase = Phase.HELD
 			hide()
 			caught.emit()
-	
+			if echo:
+				queue_free()
+	queue_redraw()
+
+
+func begin_return() -> void:
+	phase = Phase.RETURNING
+	returning.emit()
+
+
+func can_hit(enemy: AxeEnemy, start: Vector2, finish: Vector2) -> bool:
+	if not enemy.is_alive() or hit_enemies.has(enemy.get_instance_id()):
+		return false
+	var closest := Geometry2D.get_closest_point_to_segment(enemy.hit_center(), start, finish)
+	return closest.distance_to(enemy.hit_center()) < enemy.hit_radius + 5.0
+
+
+func first_enemy(start: Vector2, finish: Vector2) -> AxeEnemy:
+	var first: AxeEnemy
+	var closest := INF
+	for node in enemy_list.get_children():
+		var enemy := node as AxeEnemy
+		if enemy and can_hit(enemy, start, finish):
+			var distance := start.distance_squared_to(enemy.hit_center())
+			if distance < closest:
+				first = enemy
+				closest = distance
+	return first
+
+
+func strike(enemy: AxeEnemy) -> void:
+	hit_enemies[enemy.get_instance_id()] = true
+	enemy.take_axe_hit(global_position, damage)
+	if charged_payload:
+		charged_payload = false
+		charged_hit.emit(enemy)
+	hit_landed.emit(enemy.hit_center(), Impact.ARMOR if enemy.boss or enemy.elite else Impact.ENEMY)
+
+
+func _draw() -> void:
+	for index in range(1, trail.size()):
+		var alpha := float(index) / trail.size() * 0.64
+		draw_line(to_local(trail[index - 1]), to_local(trail[index]), Color(trail_color, alpha), 1.0, true)

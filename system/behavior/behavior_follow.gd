@@ -54,4 +54,22 @@ func _process(delta: float) -> void:
 
 
 func go_to_pos(pos):
-	var dist = s
+	var dist = sqrt(global_position.distance_squared_to(pos))
+	if dist > max_dist:
+		parent.move_vector = global_position.direction_to(pos)
+	elif dist < min_dist:
+		parent.move_vector = -global_position.direction_to(pos)
+	else:
+		target_pos = null
+		parent.move_vector = Vector2.ZERO
+
+
+func update_process():
+	if not parent or not ("move_vector" in parent):
+		set_process(false)
+		return
+	if active and (is_instance_valid(target) or target_pos != null):
+		process_mode = Node.PROCESS_MODE_INHERIT
+	else:
+		parent.move_vector = Vector2.ZERO
+		process_mode = Node.PROCESS_MODE_DISABLED

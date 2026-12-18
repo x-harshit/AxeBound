@@ -16,4 +16,7 @@ func _ready() -> void:
 	set_collision_mask_value(PLAYER_MASK,true)
 
 
-func on_player_enter_environment_sh
+func on_player_enter_environment_shape(body_rid, body, body_shape_index,local_shape_index):
+	var shape = shape_owner_get_owner(shape_find_owner(local_shape_index))
+	if shape is EnvironmentShape:
+		environment_changed.emit(shape.resource_environment)

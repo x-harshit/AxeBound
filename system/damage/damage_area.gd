@@ -19,4 +19,11 @@ func _ready() -> void:
 
 func on_area_entered(other: Area2D) -> void:
 	var area := other as Hitbox
-	if not ar
+	if not area:
+		return
+	if area.team and team:
+		if area.team == team:
+			return
+		if area.team.is_ally(team):
+			return
+	area.take_damage(damage,global_position)

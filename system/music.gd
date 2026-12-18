@@ -23,7 +23,20 @@ func change_music(audio_stream: AudioStream) -> void:
 	next_stream = audio_stream
 	begin_fade(1.0)
 
-		return	next_stream = null	if playing and time > 0.0:
+
+func play_music(audio_stream: AudioStream) -> void:
+	cancel_fade()
+	stream = audio_stream
+	volume_db = VOLUME_NORMAL
+	if stream:
+		play()
+
+
+func stop_music(time := 1.0) -> void:
+	if fade and not next_stream and time > 0.0:
+		return
+	next_stream = null
+	if playing and time > 0.0:
 		begin_fade(time)
 	else:
 		finish_fade()
@@ -38,10 +51,21 @@ func begin_fade(time: float) -> void:
 
 
 func finish_fade() -> void:
-	var replacement := next_stream	var was_playing := playing	play_music(replacement)
+	var replacement := next_stream
+	var was_playing := playing
+	play_music(replacement)
 	if was_playing:
-		music_stopped.emit()func cancel_fade() -> voi	if fade:
-		fade.kill()
-		fade = null	next_stream = null
+		music_stopped.emit()
 
-func _
+
+func cancel_fade() -> void:
+	if fade:
+		fade.kill()
+		fade = null
+	next_stream = null
+
+
+func _exit_tree() -> void:
+	cancel_fade()
+	stop()
+	stream = null

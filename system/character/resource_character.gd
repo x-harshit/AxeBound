@@ -1,3 +1,4 @@
+extends Resource
 class_name ResourceCharacter
 
-@export 
+@export var faceset:Texture2D

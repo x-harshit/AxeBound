@@ -24,4 +24,8 @@ func update_process():
 	if active:
 		process_mode = Node.PROCESS_MODE_INHERIT
 	else:
-		process_mode = Node.PROCESS_MODE_DISABLE
+		process_mode = Node.PROCESS_MODE_DISABLED
+
+
+func _process(delta: float) -> void:
+	parent.move_vector = Input.get_vector(action_left,action_right,action_up,action_down)

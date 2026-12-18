@@ -98,4 +98,5 @@ func _notification(what):
 				snap_to_grid()
 
 
-fu
+func snap_to_grid():
+	set_world_position(current_cell * grid_size)

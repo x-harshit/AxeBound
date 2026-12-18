@@ -33,5 +33,46 @@ func _ready() -> void:
 	collision_layer = 0
 	collision_mask = 0
 	set_collision_mask_value(MASK_PLAYER,true)
+	body_entered.connect(on_player_entered)
+	update_arrow_direction()
+
+
 func on_player_entered(body: Node2D) -> void:
-	var player := body as Character	var destination := target	if not player or player.just_teleport or not is_instance_valid(destination):
+	var player := body as Character
+	var destination := target
+	if not player or player.just_teleport or not is_instance_valid(destination):
+		return
+	var transition: Transition = get_tree().get_first_node_in_group("transition")
+	if transition:
+		await transition.play(transition_enter)
+	if is_instance_valid(player) and is_instance_valid(destination):
+		await player.teleport(destination, player.global_position - global_position)
+	if is_instance_valid(transition):
+		var exit_type := destination.transition_exit if is_instance_valid(destination) else Transition.Type.INSTANT_OUT
+		await transition.play(exit_type)
+
+
+func _draw() -> void:
+	if Engine.is_editor_hint():
+		if target:
+			draw_line(Vector2.ZERO,target.position-position,Color.RED,2)
+
+
+func _notification(what):
+	if Engine.is_editor_hint():
+		match what:
+			NOTIFICATION_TRANSFORM_CHANGED:
+				queue_redraw()
+				if target:
+					target.queue_redraw()
+
+
+func update_arrow_direction():
+	if Engine.is_editor_hint():
+		if !arrow_direction:
+			arrow_direction = Sprite2D.new()
+			arrow_direction.offset.x = 8
+			arrow_direction.z_index = 2
+			arrow_direction.texture = load("res://system/teleporter/teleporter_arrow.png")
+			add_child(arrow_direction)
+		arrow_direction.rotation = direction.angle()

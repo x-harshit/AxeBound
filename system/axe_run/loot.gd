@@ -36,3 +36,18 @@ func _physics_process(delta: float) -> void:
 			if wall.is_empty():
 				global_position = target
 			else:
+				scatter = Vector2.ZERO
+		return
+	if not hero.active or (kind == Kind.HEART and hero.health == AxeHero.MAX_HEALTH):
+		return
+	var distance := global_position.distance_to(hero.global_position)
+	if distance <= 10.0:
+		picked_up.emit(kind, amount, global_position)
+		queue_free()
+	elif distance < 34.0:
+		global_position = global_position.move_toward(hero.global_position, 148.0 * delta)
+
+
+func _draw() -> void:
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.48))
+	draw_circle(Vector2.ZERO, 5.0, Color(0.10, 0.08, 0.09, 0.45))

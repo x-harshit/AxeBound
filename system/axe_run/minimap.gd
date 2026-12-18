@@ -34,4 +34,23 @@ func _draw() -> void:
 		return
 	var bounds := Rect2(Vector2(2, 2), size - Vector2(4, 4))
 	var scale_to_map := bounds.size / stage.map_rect.size
-	draw_texture_rect(map_texture, bounds, fals
+	draw_texture_rect(map_texture, bounds, false)
+	var world_view := get_viewport_rect().size / camera.zoom
+	var world_visible := Rect2(camera.get_screen_center_position() - world_view * 0.5, world_view)
+	var visible := world_visible.intersection(stage.map_rect)
+	if visible.has_area():
+		draw_rect(Rect2(bounds.position + visible.position * scale_to_map, visible.size * scale_to_map), Color(1, 1, 1, 0.25), false, 1.0)
+	for node in enemies.get_children():
+		var enemy := node as AxeEnemy
+		if enemy and enemy.is_alive():
+			var center := bounds.position + enemy.global_position * scale_to_map
+			draw_circle(center, 4.2 if enemy.boss else 2.5, Color(0.15, 0.06, 0.07))
+			draw_circle(center, 3.0 if enemy.boss else 1.7, Color(1.0, 0.40, 0.31))
+	if portal_open:
+		var center := bounds.position + stage.portal_spawn.global_position * scale_to_map
+		var radius := 4.5 + sin(pulse * 5.0)
+		draw_colored_polygon(PackedVector2Array([center + Vector2.UP * radius, center + Vector2.RIGHT * radius, center + Vector2.DOWN * radius, center + Vector2.LEFT * radius]), Color(0.58, 0.99, 0.87))
+	var player_at := bounds.position + hero.global_position * scale_to_map
+	draw_circle(player_at, 4.5, Color(0.10, 0.15, 0.14))
+	draw_circle(player_at, 3.0, Color(1.0, 0.95, 0.69))
+	draw_rect(bounds, Color(0.92, 0.82, 0.63, 0.52), false, 1.0)

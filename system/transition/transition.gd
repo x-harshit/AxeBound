@@ -34,4 +34,8 @@ func play(type):
 
 
 func fade(alpha:float,time = 0.3):
-	if 
+	if tween:
+		tween.kill()
+	tween = create_tween()
+	tween.tween_property(self,"modulate:a",alpha,time)
+	await tween.finished

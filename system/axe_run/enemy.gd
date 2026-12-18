@@ -125,4 +125,204 @@ func _physics_process(delta: float) -> void:
 			return
 	spawn_time = maxf(0.0, spawn_time - delta)
 	flash_time = maxf(0.0, flash_time - delta)
-	attack_pose = maxf(0.0, attac
+	attack_pose = maxf(0.0, attack_pose - delta)
+	contact_clock = maxf(0.0, contact_clock - delta)
+	if spawn_time > 0.0:
+		sprite.modulate.a = 1.0 - spawn_time / 0.38
+		queue_redraw()
+		return
+	var to_hero := global_position.direction_to(hero.global_position)
+	if lunge_time > 0.0:
+		lunge_time = maxf(0.0, lunge_time - delta)
+		velocity = attack_direction * lunge_speed
+		if move_and_slide():
+			lunge_time = 0.0
+	elif not specials.is_empty():
+		update_combat(delta, to_hero)
+	else:
+		follow_hero(delta, to_hero)
+	if contact_clock <= 0.0 and global_position.distance_to(hero.global_position) < (17.0 if boss else 13.0):
+		hero.receive_damage(2 if boss and (pattern >= 4 or lunge_time > 0.0) else 1)
+		contact_clock = 0.80
+	animate_body(to_hero)
+	queue_redraw()
+
+
+func follow_hero(delta: float, direct: Vector2, multiplier := 1.0) -> void:
+	path_clock -= delta
+	if path_clock <= 0.0:
+		path_clock = PATH_RECHECK + fmod(get_instance_id(), 9.0) * 0.01
+		var from := Vector2i((global_position / 16.0).floor())
+		var target := Vector2i((hero.global_position / 16.0).floor())
+		route.clear()
+		if stage.navigation.region.has_point(from) and stage.navigation.region.has_point(target):
+			for point in stage.navigation.get_point_path(from, target):
+				route.append(point)
+			if not route.is_empty():
+				route.remove_at(0)
+	while not route.is_empty() and global_position.distance_squared_to(route[0]) < 36.0:
+		route.remove_at(0)
+	var course := global_position.direction_to(route[0]) if not route.is_empty() else direct
+	var repulsion := Vector2.ZERO
+	if not boss:
+		for node in get_parent().get_children():
+			if node != self and node is AxeEnemy and node.is_alive():
+				var offset: Vector2 = global_position - node.global_position
+				if offset.length_squared() < 18.0 * 18.0:
+					repulsion += offset.normalized() * 0.58
+	var chill_factor := (0.80 if boss else 0.49) if motion_clock < chilled_unless else 1.0
+	velocity = (course + repulsion).limit_length() * walk_speed * multiplier * chill_factor + knockback
+	knockback = knockback.move_toward(Vector2.ZERO, 420.0 * delta)
+	move_and_slide()
+
+
+func update_combat(delta: float, direct: Vector2) -> void:
+	if windup > 0.0:
+		windup = maxf(0.0, windup - delta)
+		if windup == 0.0:
+			attack_pose = 0.37
+			attack_released.emit(self)
+			threat_points.clear()
+		return
+	var distance := global_position.distance_to(hero.global_position)
+	var can_attack := distance < (208.0 if boss else 99.0)
+	if not can_attack or not boss and not has_clear_shot():
+		follow_hero(delta, direct)
+		return
+	if boss or distance > 68.0:
+		follow_hero(delta, direct, 1.18 if phase_number > 1 else 1.0)
+	attack_clock -= delta
+	if attack_clock > 0.0:
+		return
+	attack_clock = attack_interval()
+	plan_attack(next_move(), direct)
+
+
+func attack_interval() -> float:
+	if boss:
+		return maxf(0.78, 1.92 - pattern * 0.19 - (phase_number - 1) * 0.34)
+	return 2.3 if elite else 3.25
+
+
+func combat_phase() -> int:
+	return 2 if health * 2 <= max_health else 1
+
+
+func next_move() -> Move:
+	var attack_index := attack_count
+	attack_count += 1
+	if boss and phase_number == 1:
+		return specials[0]
+	return specials[attack_index % specials.size()]
+
+
+func has_clear_shot() -> bool:
+	var query := PhysicsRayQueryParameters2D.create(hit_center(), hero.hand_position(), 1)
+	return get_world_2d().direct_space_state.intersect_ray(query).is_empty()
+
+
+func plan_attack(move: Move, direct: Vector2) -> void:
+	current_move = move
+	attack_direction = direct if direct != Vector2.ZERO else Vector2.DOWN
+	attack_target = hero.global_position
+	windup_length = 0.66 if not boss else maxf(0.59, 0.88 - (phase_number - 1) * 0.12 - pattern * 0.025)
+	windup = windup_length
+	attack_warned.emit(self)
+	threat_points.clear()
+	threat_radius = 16.0
+	var sideways := attack_direction.orthogonal()
+	match move:
+		Move.ROOTS:
+			threat_points.append(attack_target)
+			if boss:
+				threat_points.append(attack_target + sideways * 26.0)
+				threat_points.append(attack_target - sideways * 26.0)
+		Move.WATER:
+			threat_points.append(attack_target)
+			if boss:
+				threat_points.append(attack_target + sideways * 30.0)
+				threat_points.append(attack_target - sideways * 30.0)
+		Move.STONE:
+			threat_radius = 18.0
+			line_of_zones(5 if boss else 3, 24.0)
+		Move.FROST:
+			threat_radius = 23.0
+			threat_points.append(attack_target)
+			if boss:
+				threat_points.append(attack_target + attack_direction * 44.0)
+				threat_points.append(attack_target - attack_direction * 44.0)
+		Move.FLAME:
+			threat_radius = 19.0
+			line_of_zones(5 if boss else 3, 23.0)
+		Move.THUNDER:
+			threat_radius = 19.0
+			threat_points.append(attack_target)
+			threat_points.append(attack_target + sideways * 40.0)
+			threat_points.append(attack_target - sideways * 40.0)
+
+
+func line_of_zones(count: int, spacing: float) -> void:
+	for index in range(1, count + 1):
+		threat_points.append(global_position + attack_direction * spacing * index)
+
+
+func start_lunge() -> void:
+	lunge_time = 0.33 if boss else 0.28
+	lunge_speed = 294.0 + pattern * 10.0 if boss else 188.0
+
+
+func animate_body(facing: Vector2) -> void:
+	var desired := attack_skin if attack_pose > 0.0 and attack_skin else skins
+	if sprite.texture != desired:
+		sprite.texture = desired
+		sprite.hframes = desired.get_width() / frame_size
+		sprite.vframes = desired.get_height() / frame_size
+	if boss:
+		sprite.flip_h = facing.x > 0.0
+		if attack_pose > 0.0 and desired == attack_skin:
+			sprite.frame = mini(sprite.hframes - 1, int((1.0 - attack_pose / 0.37) * sprite.hframes))
+		else:
+			sprite.frame = int(motion_clock * 8.0) % sprite.hframes
+	else:
+		var direction_index := 0
+		if absf(facing.x) > absf(facing.y):
+			direction_index = 3 if facing.x > 0.0 else 2
+		elif facing.y < 0.0:
+			direction_index = 1
+		sprite.frame_coords = Vector2i(direction_index, int(motion_clock * 9.0) % 4)
+	if flash_time > 0.0:
+		sprite.modulate = Color(1.75, 1.1, 0.9)
+	elif motion_clock < chilled_unless:
+		sprite.modulate = Color(0.62, 0.87, 1.0)
+	elif motion_clock < burn_until:
+		sprite.modulate = Color(1.0, 0.64, 0.40)
+	else:
+		sprite.modulate = Color.WHITE
+
+
+func _draw() -> void:
+	draw_set_transform(Vector2(0, 1), 0, Vector2(1.0, 0.39))
+	draw_circle(Vector2.ZERO, 16.0 if boss else 7.0, Color(0.055, 0.035, 0.05, 0.40))
+	draw_set_transform(Vector2.ZERO)
+	if spawn_time > 0.0:
+		draw_arc(Vector2.ZERO, 10.0 + spawn_time * 23.0, 0, TAU, 28, Color(1, 0.72, 0.36, 0.7), 1.1, true)
+	if windup > 0.0:
+		var progress := 1.0 - windup / windup_length
+		if not threat_points.is_empty():
+			var radius := threat_radius
+			for point in threat_points:
+				var local := to_local(point)
+				draw_circle(local, radius, Color(THREAT, 0.16))
+				draw_arc(local, radius, 0, TAU, 44, Color(THREAT, 0.7), 1.2, true)
+				draw_arc(local, radius - 3.0, -PI * 0.5, -PI * 0.5 + TAU * progress, 38, THREAT, 1.2, true)
+		else:
+			var length := (92.0 if boss else 57.0) if current_move == Move.POUNCE else 102.0
+			var target := attack_direction * length
+			draw_line(Vector2.ZERO, target, Color(THREAT, 0.24), 16.0 if current_move == Move.POUNCE else 4.0, true)
+			draw_dashed_line(Vector2.ZERO, target, Color(THREAT, 0.82), 1.2, 5.0)
+	if elite and not boss and is_alive():
+		draw_arc(Vector2.ZERO, 9.0, 0, TAU, 24, Color(1.0, 0.78, 0.36, 0.8), 1.0, true)
+	if not boss and health < max_health and health > 0:
+		var width := 18.0 * float(health) / max_health
+		draw_rect(Rect2(-9, -20, 18, 2), Color(0.12, 0.08, 0.12, 0.85))
+		draw_rect(Rect2(-9, -20, width, 2), THREAT)

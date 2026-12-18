@@ -1,5 +1,20 @@
+@icon("../damage/icon_hitbox.png")
+@tool
+extends Area2D
+class_name Hitbox
+
+
+signal damage_received(damage,at_pos)
+
+const HITBOX_LAYER = 3
+
+@export var team:ResourceDamageTeam
+
+
+func take_damage(damage:ResourceDamage,at_pos):
 	if !damage:
-		return	damage_received.emit(damage,at_pos)
+		return
+	damage_received.emit(damage,at_pos)
 
 
 func _ready() -> void:
@@ -8,5 +23,6 @@ func _ready() -> void:
 	set_collision_layer_value(HITBOX_LAYER,true)
 	monitoring = false
 
+
 func disable():
-	monitora
+	monitorable = false

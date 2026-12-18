@@ -48,4 +48,4 @@ func get_receptacle_count():
 
 
 func get_not_empty_receptacle_count():
-	return
+	return ceil(life/float(receptacle_size))

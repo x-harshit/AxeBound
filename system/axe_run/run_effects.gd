@@ -77,4 +77,79 @@ func _physics_process(delta: float) -> void:
 			hero.receive_damage(item.damage)
 			if not hero.active:
 				break
-		elif item.life 
+		elif item.life <= 0.0 or not bounds.has_point(end) or not wall.is_empty():
+			shots.remove_at(index)
+			if not wall.is_empty():
+				shot_collided.emit(end)
+		else:
+			item.position = end
+
+
+func _process(delta: float) -> void:
+	for index in range(particles.size() - 1, -1, -1):
+		particles[index].age += delta
+		if particles[index].age >= particles[index].duration:
+			particles.remove_at(index)
+	queue_redraw()
+
+
+func _draw() -> void:
+	for hazard in hazards:
+		draw_element(hazard)
+	for item in particles:
+		var age: float = item.age / item.duration
+		var radius: float = lerpf(3.0, item.radius, age)
+		var tint := Color(item.color, 1.0 - age)
+		draw_arc(item.position, radius, 0.0, TAU, 32, tint, 1.0, true)
+		for index in 8:
+			var angle: float = TAU * index / 8.0 + item.radius * 0.07
+			var direction := Vector2.from_angle(angle)
+			draw_line(item.position + direction * radius * 0.72, item.position + direction * radius, tint, 1.1, true)
+		if item.radius < 24.0:
+			var frame := mini(9, int(age * 10.0))
+			var area := Rect2(frame * 27, 0, 27, 35)
+			draw_texture_rect_region(SPARK_SHEET, Rect2(item.position - Vector2(10, 15), Vector2(20, 26)), area, tint)
+	for item in shots:
+		var tint: Color = item.color
+		draw_line(item.position - item.velocity.normalized() * 9.0, item.position, Color(tint, 0.65), 2.0, true)
+		draw_circle(item.position, 3.5, tint)
+		draw_circle(item.position, 1.7, Color(1.0, 0.92, 0.74))
+	if portal_active:
+		draw_portal()
+
+
+func draw_element(hazard: Dictionary) -> void:
+	var config: Array = ELEMENT_ART[hazard.move]
+	var tint: Color = config[2] if hazard.damage > 0 else Color(0.48, 0.93, 0.80)
+	var at: Vector2 = hazard.position
+	var radius: float = hazard.radius
+	draw_circle(at, radius, Color(tint, 0.19 if hazard.age >= 0.0 else 0.12))
+	draw_arc(at, radius, 0.0, TAU, 36, Color(tint, 0.65), 1.0, true)
+	if hazard.age < 0.0:
+		return
+	var sheet := config[0] as Texture2D
+	var width: int = config[1]
+	var height := sheet.get_height()
+	var frame_count := sheet.get_width() / width
+	var loop: bool = hazard.duration > 1.0
+	var frame := int(hazard.age * (14.0 if loop else float(frame_count) / hazard.duration))
+	frame = frame % frame_count if loop else mini(frame, frame_count - 1)
+	var source := Rect2(frame * width, 0, width, height)
+	var factor := maxf(0.9, radius / 18.0)
+	var extent := Vector2(width, height) * factor
+	var source_rect := Rect2(at - Vector2(extent.x * 0.5, extent.y * 0.75), extent)
+	draw_texture_rect_region(sheet, source_rect, source)
+
+
+func draw_portal() -> void:
+	var pulse := sin(time * 4.0) * 2.0
+	draw_circle(portal_position, 17.0 + pulse, Color(portal_tint, 0.22))
+	draw_arc(portal_position, 19.0 + pulse, 0, TAU, 45, Color(portal_tint, 0.68), 1.0, true)
+	draw_arc(portal_position, 24.0, time * 2.0, time * 2.0 + PI * 1.35, 34, portal_tint, 1.2, true)
+	var source := Rect2((int(time * 12.0) % 6) * 32, 0, 32, 32)
+	draw_texture_rect_region(PORTAL_SHEET, Rect2(portal_position - Vector2(20, 24), Vector2(40, 40)), source, portal_tint)
+
+
+func clear_attacks() -> void:
+	shots.clear()
+	hazards.clear()

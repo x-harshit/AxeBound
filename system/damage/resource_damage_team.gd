@@ -14,4 +14,4 @@ func is_ally(resource_team:ResourceDamageTeam):
 	return resource_team.team in ally_team
 
 func is_enemy(resource_team:ResourceDamageTeam):
-	return 
+	return !(resource_team.team in ally_team)

@@ -37,3 +37,27 @@ var current_image:= 0.0:
 		update_animation()
 var move_vector:Vector2
 var velocity := Vector2.ZERO
+
+
+@onready var sprite: Sprite2D = $Sprite
+
+
+func update_animation():
+	sprite.frame_coords.x = current_image
+
+
+func _process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
+	current_image += IMAGE_SPEED*delta
+	if move_vector.length():
+		if move_vector.x != 0:
+			sprite.flip_h = sign(move_vector.x) != -1
+		velocity = velocity.move_toward(move_vector*(speed*delta),acceleration*delta)
+	else:
+		velocity = velocity.move_toward(Vector2.ZERO,acceleration*delta)
+	if velocity.length():
+		anim = Anim.MOVING
+	else:
+		anim = Anim.IDLE
+	global_position += velocity

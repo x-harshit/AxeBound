@@ -22,4 +22,5 @@ const NEUTRAL_GRADIENT = preload("../color_correction/gradient_neutral.tres")
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	material = preload("../color_corr
+	material = preload("../color_correction/material.tres")
+	gradient = gradient

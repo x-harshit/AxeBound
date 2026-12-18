@@ -32,4 +32,18 @@ var navigation := AStarGrid2D.new()
 func _ready() -> void:
 	navigation.region = Rect2i(Vector2i.ZERO, dimensions)
 	navigation.cell_size = Vector2.ONE * TILE_SIZE
-	navigation
+	navigation.offset = Vector2.ONE * (TILE_SIZE * 0.5)
+	navigation.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	navigation.update()
+	for body in obstacles.get_children():
+		if body is StaticBody2D:
+			var shape := body.get_node("Footprint") as CollisionShape2D
+			var rectangle := shape.shape as RectangleShape2D
+			obstacle_rects.append(Rect2(shape.position + body.position - rectangle.size * 0.5, rectangle.size))
+	for y in dimensions.y:
+		for x in dimensions.x:
+			var cell := Vector2i(x, y)
+			for rect in obstacle_rects:
+				if rect.grow(4.0).has_point(navigation.get_point_position(cell)):
+					navigation.set_point_solid(cell)
+					break

@@ -37,10 +37,12 @@ var anim:Anim = Anim.IDLE:
 
 var direction := Vector2.DOWN:
 	set(v):
-		direction = value		update_animation()
+		direction = v
+		update_animation()
 var image_list:PackedInt32Array = [0]:
 	set(v):
-		image_list = valuevar current_image:= 0.0:
+		image_list = v
+var current_image:= 0.0:
 	set(v):
 		current_image =  wrap(v,0,image_list.size())
 		update_animation()
@@ -53,6 +55,7 @@ func update_animation():
 
 func _process(delta: float) -> void:
 	current_image += IMAGE_SPEED*delta
+
 
 func direction_to_frame(direction) -> int:
 	match anim:

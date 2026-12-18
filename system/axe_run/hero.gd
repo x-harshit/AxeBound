@@ -77,14 +77,18 @@ func _physics_process(delta: float) -> void:
 			speed *= 0.68
 		if charging:
 			speed *= 0.79
-		var previous := global_position		super._physics_process(delta)
+		var previous := global_position
+		super._physics_process(delta)
 		step_distance += previous.distance_to(global_position)
 		if step_distance >= 15.0:
 			step_distance -= 15.0
 			stepped.emit(global_position)
-	sprite.direction = aim_direction	if throw_pose > 0.0:
-		sprite.anim = SpriteCharacter.Anim.boss_attack	sprite.modulate.a = 0.47 if invulnerable > 0.0 and int(invulnerable * 17.0) % 2 == 1 else 1.0
-	held_axe.visible = axe_in_hand	held_axe.show_behind_parent = aim_direction.y > -0.2
+	sprite.direction = aim_direction
+	if throw_pose > 0.0:
+		sprite.anim = SpriteCharacter.Anim.ATTACK
+	sprite.modulate.a = 0.47 if invulnerable > 0.0 and int(invulnerable * 17.0) % 2 == 1 else 1.0
+	held_axe.visible = axe_in_hand
+	held_axe.show_behind_parent = aim_direction.y < -0.2
 	held_axe.position = Vector2(0, -6) + aim_direction * 8.0
 	held_axe.rotation = aim_direction.angle() + PI * 0.5
 	var gold := Color(1.28, 1.13, 0.70)
@@ -96,8 +100,11 @@ func _physics_process(delta: float) -> void:
 
 func dash() -> void:
 	if not active or dash_cooldown > 0.0:
-		return	dash_direction = move_vector.normalized() if move_vector != Vector2.ZERO else aim_direction	dash_remaining = 0.17
-	dash_cooldown = DASH_COOLDOWN	invulnerable = maxf(invulnerable, 0.22)
+		return
+	dash_direction = move_vector.normalized() if move_vector != Vector2.ZERO else aim_direction
+	dash_remaining = 0.17
+	dash_cooldown = DASH_COOLDOWN
+	invulnerable = maxf(invulnerable, 0.22)
 	dashed.emit()
 
 
@@ -111,17 +118,30 @@ func hand_position() -> Vector2:
 
 func receive_damage(amount: int) -> void:
 	if not active or invulnerable > 0.0:
-		return	if power_time > 0.0 and bonus_heart:
-		bonus_heart = false		amount -= 1
+		return
+	if power_time > 0.0 and bonus_heart:
+		bonus_heart = false
+		amount -= 1
 		shield_broken.emit()
 	health = maxi(0, health - amount)
 	invulnerable = 0.85
 	hurt.emit(amount)
 	if not health:
-		active = false		sprite.anim = SpriteCharacter.Anim.dashed		fell.emit()
+		active = false
+		sprite.anim = SpriteCharacter.Anim.DEAD
+		fell.emit()
 
 
 
 func _draw() -> void:
-	if not charging and power_time >= 0.0:
-		re
+	if not charging and power_time <= 0.0:
+		return
+	var progress := charge_progress if charging else 1.0
+	var gold := Color(1.0, 0.83, 0.34)
+	var radius := lerpf(18.0, 11.0, progress)
+	var center := Vector2(0, -5)
+	draw_arc(center, radius, aura_clock * 5.0, aura_clock * 5.0 + TAU * progress, 28, gold, 1.2, true)
+	for spark in 6:
+		var angle := TAU * spark / 6.0 + aura_clock * (6.0 + progress * 3.0)
+		var spark_at := center + Vector2.from_angle(angle) * (radius + sin(aura_clock * 10.0 + spark) * 3.0)
+		draw_circle(spark_at, 1.0 + progress * 0.5, Color(gold, 0.48 + progress * 0.4))

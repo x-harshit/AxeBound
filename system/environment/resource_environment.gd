@@ -27,3 +27,7 @@ func get_debug_info()->String:
 		var i = 0
 		for meteo in meteo_list:
 			debug_info += Meteo.keys()[meteo].to_lower()
+			if i < meteo_list.size()-1:
+				debug_info += "/"
+			i += 1
+	return debug_info
