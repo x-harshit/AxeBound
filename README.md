@@ -128,8 +128,6 @@ git clone https://github.com/x-harshit/AxeBound.git
 
 AI tools were used during development for asset discovery and research. AI assistance was also used to edit this README.
 
-Third-party assets should be credited to their original creators, with their source links and licences listed where required. Any other AI-generated content used in the game should also be identified accurately.
-
 ## Development Information
 
 - **Developer:** Harshit Kumar Nigam
