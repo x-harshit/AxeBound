@@ -1,169 +1,154 @@
-# ⚔️ AxeBound
-### Five Regions. Powerful Guardians. One Adventure.
+# ⚔️ AXEBOUND
 
-AxeBound is a 2D pixel-art adventure game I've been building with Godot Engine 4.
+### Every throw comes back. So do you.
 
-The idea started with a simple village and a basic combat system, but as development continued, I kept adding more things to the game. There are now five different regions to explore, enemies to fight, weapons to unlock and bosses to take on.
+## 🎮 About the Game
 
-Your journey begins in Bamboo Village, but that's only the beginning.
+**AxeBound** is a top-down 2D pixel-art action-adventure game built with **Godot Engine 4.3**.
 
-# 🎮 Gameplay
+Travel across five unique regions, face dangerous enemies, discover new challenges, and break the five Guardian Seals standing between you and home.
 
-I've been working on different parts of the game, and here's a look at how it currently plays.
+At the heart of AxeBound is its returning-axe mechanic. Every throw is part of the action, and every encounter challenges you to adapt, move and try again.
 
-### Screenshots
+The journey begins in Bamboo Village. It doesn't stay peaceful for long.
 
-<img width="1372" height="761" alt="pic 1" src="https://github.com/user-attachments/assets/4687f814-413c-4bc0-8a29-a781a029e197" />
-<img width="1392" height="770" alt="pic 2" src="https://github.com/user-attachments/assets/c3268790-731b-47db-8e57-37c8c0748486" />
-<img width="1372" height="747" alt="pic 3" src="https://github.com/user-attachments/assets/8ed2b744-ccf3-47d5-bf91-aa03ef456faa" />
-<img width="1388" height="782" alt="pic 4" src="https://github.com/user-attachments/assets/74234264-76a6-41d3-9e44-ab969d1be117" />
-<img width="1368" height="751" alt="pic 5" src="https://github.com/user-attachments/assets/cdb63891-ce16-40ca-a1a6-4a192c38df6a" />
-<img width="1392" height="766" alt="pic 6" src="https://github.com/user-attachments/assets/3df765f1-b93d-482c-9285-1901f448fa94" />
-<img width="1378" height="757" alt="pic 7" src="https://github.com/user-attachments/assets/4c367954-24df-4b55-87bc-7987a8da3e81" />
-<img width="1375" height="752" alt="pic 8" src="https://github.com/user-attachments/assets/47e0d751-30d8-4ccd-89b9-111c648767d4" />
-<img width="1380" height="745" alt="pic 9" src="https://github.com/user-attachments/assets/0c65ba14-53f3-4633-9ce6-df1aef02beb2" />
+## 🌍 Explore Five Different Regions
 
-I'll be adding screenshots from different areas of the game here.
+Every region introduces a different environment, atmosphere and set of challenges.
 
-# 🌍 The World of AxeBound
+| Region             | Description                                                 |
+| ------------------ | ----------------------------------------------------------- |
+| 🎋 Bamboo Village  | Begin your journey and learn the basics.                    |
+| 🌿 Reedlight Marsh | Explore a green marshland filled with new encounters.       |
+| 🏜️ Sunstone Oasis | Enter a desert region with tougher challenges.              |
+| ❄️ Frostbell Pass  | Travel through a snowy landscape and face new dangers.      |
+| 🔥 Ember Citadel   | Reach the final region and face a major guardian encounter. |
 
-One thing I really wanted was to make each area feel a little different. Instead of having the same environment throughout the game, I've been working on five separate regions.
+## ⚔️ Gameplay Features
 
-**01. Bamboo Village**
+- **Returning Axe Mechanic** — Thrown axes return to the player.
+- **Multiple Abilities** — Use Dash, Charge and Triple Axe attacks.
+- **Five Playable Regions** — Travel through distinct environments.
+- **Guardian Encounters** — Face challenging bosses across your journey.
+- **Health Carryover** — Your remaining health carries through the next portal.
+- **Enemy Waves** — Fight through groups of enemies.
+- **Coin Collection** — Collect coins during your adventure.
+- **Boss Phases** — Face encounters with different attack phases.
+- **Interactive HUD** — Monitor health, coins, abilities and map information.
+- **Sound & Visual Effects** — Gameplay feedback through audio and visual effects.
 
-This is where the adventure starts. It's the first playable area and introduces the player to the basic gameplay and combat.
+## 🐉 Guardian Encounters
 
-**02. Reedlight Marsh**
+Your journey includes several major encounters:
 
-A green marshland area with water, vegetation and different enemy encounters. It gives the player a new environment to explore.
+- Bamboo Guardian
+- Bog Hopper
+- Sunstone Trickster
+- Stormscale Dragon
 
-**03. Sunstone Oasis**
+Each encounter adds a different challenge to your adventure.
 
-A desert-themed region with sandy surroundings, new enemies and its own boss encounter.
+## ❤️ Progression & Survival
 
-**04. Frostbell Pass**
+You begin your adventure with three hearts.
 
-A snowy region with a completely different atmosphere and new challenges.
+Your remaining health carries forward when you travel through portals, making each region part of a larger journey.
 
-**05. Ember Citadel**
+The Charge ability temporarily changes your attacks:
 
-The fifth region, featuring a darker environment, tougher enemies and a major boss encounter.
-# ⚔️ Combat & Abilities
+- Activate Charge using `E`.
+- For 10 seconds, throws send three axes along the same aim line.
+- A temporary yellow heart can absorb one hit.
 
-A big part of the development has gone into making the combat more interesting.
+When a guardian defeats you, return to the arena and try again with what you've learned.
 
-The player can throw axes at enemies, use returning axe mechanics and unlock stronger attacks as the game progresses.
+## 🎯 Controls
 
-Some of the abilities I've added include:
+| Input                 | Action         |
+| --------------------- | -------------- |
+| `W` / `A` / `S` / `D` | Move           |
+| Arrow Keys            | Move           |
+| Mouse                 | Aim            |
+| Left Mouse Button     | Throw Axe      |
+| `Space`               | Dash           |
+| `E`                   | Charge Ability |
+| `Esc`                 | Pause          |
 
-- **Axe Throwing:** Aim and throw axes towards enemies.
-- **Returning Axes:** Axes return after being thrown.
-- **Triple Axe:** Throw multiple axes as part of an attack.
-- **Charge Shot:** Build up and release a stronger attack.
-- **Dash:** Move quickly during combat.
+## 📸 Gameplay Screenshots
 
-I've also been working on different enemy attacks and combat effects to make encounters feel less repetitive.
-# 🪓 Weapons
+<img width="1372" height="761" alt="pic 1" src="https://github.com/user-attachments/assets/aadbed04-4434-4067-a631-bbd28b7c22bc" />
+<img width="1392" height="770" alt="pic 2" src="https://github.com/user-attachments/assets/2c0a72c6-759e-491f-b8be-ef9e1e9e9f83" />
+<img width="1372" height="747" alt="pic 3" src="https://github.com/user-attachments/assets/40b15fa0-455e-4016-a7fa-c3ef86577a26" />
+<img width="1388" height="782" alt="pic 4" src="https://github.com/user-attachments/assets/a6b5ccfc-0b86-43f2-9f12-fa893d1e6c52" />
+<img width="1368" height="751" alt="pic 5" src="https://github.com/user-attachments/assets/941234ce-183f-43aa-874a-c5ddcd8907a2" />
+<img width="1392" height="766" alt="pic 6" src="https://github.com/user-attachments/assets/5c6929b0-35bf-43e2-ab07-b6e2a2189dd1" />
+<img width="1378" height="757" alt="pic 7" src="https://github.com/user-attachments/assets/8919f7ff-21e0-4c32-abf2-5da33a1dcf16" />
+<img width="1375" height="752" alt="pic 8" src="https://github.com/user-attachments/assets/0650a88b-b1d5-4dd0-ae58-ee52d8383aed" />
+<img width="1380" height="745" alt="pic 9" src="https://github.com/user-attachments/assets/293cdc13-20fb-481f-9018-f297269a9bf5" />
 
-As the player progresses, different weapons become available.
+## 🚀 Play the Game
 
-| Weapon | Damage |
-|---|---:|
-| IronAxe | 1 DMG |
-| Stonecleaver | 2 DMG |
-| Frostforged Axe | 2 DMG |
-| Ember Edge | 3 DMG |
+### Play Online
 
-I've been adding these weapons as part of the game's progression, with different attack effects and damage values.
+The browser version is available on itch.io:
 
-# Boss Encounters
+[**▶ Play AxeBound on itch.io**](https://x-harshit.itch.io/axebound)
 
-I wanted the regions to have more than just regular enemy waves, so I've also been working on boss fights.
+### Run Locally
 
-Some of the bosses currently in the game are:
+To explore the source project:
 
-- **Bamboo Guardian** – Found in Bamboo Village.
-- **Bog Hopper** – A boss from Reedlight Marsh.
-- **Sunstone Trickster** – The boss of Sunstone Oasis.
-- **Stormscale Dragon** – A dragon boss with its own combat phases.
+1. Clone or download this repository.
+2. Install Godot Engine 4.3.
+3. Open Godot Project Manager.
+4. Select **Import**.
+5. Choose the `project.godot` file from the downloaded folder.
+6. Open the project.
+7. Press `F5` to run the main scene.
 
-I've also worked on boss health bars, different attacks and multiple phases to make these encounters more interesting.
+```bash
+git clone https://github.com/x-harshit/AxeBound.git
+```
 
-#Other Things in the Game
+## 🛠️ Built With
 
-Apart from combat and maps, I've spent time working on the smaller systems that make the game playable.
+- **Godot Engine 4.3** — Game engine.
+- **GDScript** — Gameplay scripting.
+- **Pixel Art** — Game visuals and environments.
+- **Audio & Visual Effects** — Gameplay feedback.
 
-- Player health and damage system.
-- Coin collection.
-- Enemy wave system.
-- Main menu and options screen.
-- In-game HUD.
-- Interactive minimap.
-- Weapon information.
-- Ability indicators and cooldowns.
-- Pause functionality.
-- Sound effects and visual effects.
+## 💡 Why I Made AxeBound
 
-There have also been plenty of smaller fixes and adjustments along the way.
+AxeBound was created around the **Bounce Back** theme.
 
-# 🎮 Controls
+I wanted to build a game where failing isn't simply the end of an encounter. Every retry gives the player another opportunity to understand the challenge and improve.
 
-| Key | Action |
-|---|---|
-| W / A / S / D | Movement |
-| Arrow Keys | Movement |
-| Left Mouse Button | Aim / Throw Axe |
-| Space | Dash |
-| E | Charge Shot |
-| ESC | Pause |
+What started as a smaller game idea gradually grew into a five-region adventure with different environments, enemies, abilities and guardian encounters.
 
-# Made With
+A lot of development involved experimenting with mechanics, fixing bugs, balancing gameplay, improving effects and building the different regions.
 
-- **Godot Engine 4** – Game development.
-- **GDScript** – Gameplay logic and systems.
-- **Pixel Art** – Game visuals and environments.
-- **Audio Effects** – Sound and gameplay feedback.
+The goal was to turn that simple idea into a complete adventure that players could explore and enjoy.
 
-#Running the Project
 
-Want to open the project and try it yourself?
+### AI Assistance Disclosure
 
-1. Download or clone this repository.
-2. Extract the project if you downloaded a ZIP.
-3. Install Godot Engine 4.
-4. Open Godot Project Manager.
-5. Click on Import.
-6. Select the `project.godot` file.
-7. Open the project and press F6 or F5 to run it.
-
-*This is an example layout. The actual project structure may be different.*
-
-#Assets & Credits
-
-I used different pixel-art assets, visual resources and audio from online sources while working on the game.
-
-I also used AI tools to help me search for and discover assets that could fit the game's visual style.
-
-The assets were reviewed and selected for use in the project. Original creators and licence information should be credited wherever required.
+AI tools were used to assist with asset discovery and research during development.
 
 #Development
 
-AxeBound is still a work in progress.
+**Developer:** Harshit Kumar Nigam
 
-There are things I want to improve, especially combat balancing, enemy behaviour, boss encounters and overall gameplay polish.
+**Original development folder:** The Rituals
 
-I'll keep updating this repository as development continues.
+**Published project:** AxeBound
 
-# ❤️ A Little About the Project
+AxeBound is an independently developed game project built through experimentation, iteration, debugging and continuous gameplay improvements.
 
-AxeBound has changed quite a bit from the idea I started with. I didn't plan everything out perfectly from the beginning. A lot of features came from experimenting, trying things out and figuring out what would make the game more enjoyable.
+## 🔗 Links
 
-There were bugs to fix, mechanics to adjust and plenty of things that took more time than expected.
+- 🎮 [Play on itch.io](https://x-harshit.itch.io/axebound)
+- 💻 [GitHub Repository](https://github.com/x-harshit/AxeBound)
 
-I'm happy with how far the project has come so far, and there's still more I want to add.
+---
 
-Thanks for checking out AxeBound!
-
-*Explore. Fight. Upgrade. Survive.*
-
-**⚔️ AxeBound**
+\<p align="center">   \<strong>Explore. Fight. Upgrade. Survive.\</strong>   \<br>   Made with ❤️ and Godot.   \<br>\<br>   ⚔️ \<strong>AXEBOUND\</strong> \</p>
