@@ -148,7 +148,3 @@ AxeBound is an independently developed game project built through experimentatio
 
 - 🎮 [Play on itch.io](https://x-harshit.itch.io/axebound)
 - 💻 [GitHub Repository](https://github.com/x-harshit/AxeBound)
-
----
-
-\<p align="center">   \<strong>Explore. Fight. Upgrade. Survive.\</strong>   \<br>   Made with ❤️ and Godot.   \<br>\<br>   ⚔️ \<strong>AXEBOUND\</strong> \</p>
