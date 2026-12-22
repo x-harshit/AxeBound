@@ -1,143 +1,79 @@
-# AxeBound
-## A 2D pixel-art action adventure about fighting your way through five regions.
+#AxeBound
 
-**AxeBound** is a top-down action-adventure game made with Godot Engine 4. It follows a player travelling through different regions, fighting enemies and facing guardians along the way.
+### About this Game
 
-The main mechanic is a returning axe. You throw it at enemies, move around to avoid attacks and use different abilities during fights. The goal is to make your way through all five regions and break the Guardian Seals.
+AxeBound is a 2D pixel-art action game where the player fights enemies, defeats bosses and moves through different stages to progress further in the game.
+As the player moves forward, new powers and abilities become available to help deal with stronger enemies and challenging boss fights.
 
-## About the Game
+This project uses the Ninja Adventure Asset Pack for its original artwork and game resources. The gameplay code and other project changes have been worked on separately.
 
-I started AxeBound around the idea of **Bounce Back**. I wanted to make a game where players could try again after a difficult fight and gradually get better at it.
+## Why I Made This Game
 
-During development, the project grew from a smaller game idea into an adventure with five regions, different enemy encounters, boss fights and abilities.
+I wanted to make a pixel-art action game where players could explore different areas, fight enemies and experience challenging boss battles.
+The main idea was to give players a simple but enjoyable action experience, with different stages to explore and abilities to unlock along the way.
+I also wanted each area to feel like a part of a bigger adventure rather than just a collection of separate levels.
 
-A lot of the work went into building the levels, working on combat, fixing bugs, adjusting gameplay and improving the visual and audio feedback.
+## Features
+- 2D pixel-art action gameplay.
+- Multiple stages and different areas to explore.
+- Enemy encounters and boss fights.
+- Progression system with new abilities.
+- Special attacks and dash mechanics.
+- An ending to complete the adventure.
+- Gameplay systems built using GDScript.
 
-## The Five Regions
+## How to Play
+The player will aim at mobs using the mouse cursor and attack by left-clicking. For special abilities, the player can press the Spacebar to dash in the direction they are facing, or press E to activate their main boss-killing ability. Pressing E charges up the player, granting them the power to throw three axes at the same time in the same direction. However, this charged ability only lasts for 10 seconds and has a cooldown before it can be used again.
 
-Each region has its own environment and enemies.
+- **Dash (Space):** Quickly moves the player in the chosen direction.
+- **Charge Ability (E):** Activates a powerful attack that allows the player to throw three axes in the same direction.
 
-| Region | Description |
-|---|---|
-| 🎋 Bamboo Village | The starting area where the journey begins. |
-| 🌿 Reedlight Marsh | A marsh area with new enemies and encounters. |
-| 🏜️ Sunstone Oasis | A desert region with tougher challenges. |
-| ❄️ Frostbell Pass | A snowy area with more dangerous encounters. |
-| 🔥 Ember Citadel | The final region and a major guardian challenge. |
-
-## Gameplay
-
-Some of the main mechanics in AxeBound:
-
-- **Returning Axe:** Throw your axe at enemies and use it as your main weapon.
-- **Dash:** Move quickly to avoid incoming attacks.
-- **Charge Ability:** Activate a temporary ability that changes your axe attacks.
-- **Triple Axe:** While charged, your throws fire three axes.
-- **Enemy Waves:** Fight groups of enemies as you explore.
-- **Boss Fights:** Take on guardians with different encounters and attack patterns.
-- **Health Carryover:** Your remaining health carries over when travelling through portals.
-- **Coins:** Collect coins during your runs.
-- **HUD and Minimap:** Keep track of health, coins, abilities and your surroundings.
-
-## Boss Encounters
-
-The game includes several major encounters:
-
-- Bamboo Guardian
-- Bog Hopper
-- Sunstone Trickster
-- Stormscale Dragon
-
-## Health and Abilities
-
-You start with three hearts. Your remaining health carries over when you move between regions, so taking damage can affect the next part of your run.
-
-The Charge ability works as follows:
-
-- Press `E` to activate it.
-- It lasts for 10 seconds.
-- Axe throws send three axes along the same aim line.
-- A temporary yellow heart can absorb one hit.
+The charge ability has a limited active duration of 10 seconds and a cooldown before it can be used again.
 
 ## Controls
+W - move Toward
+S - move Backward
+A - move left
+D - move right
+E - charge up 
+Space Bar - instantly go in player direction (Dash)
+Esc - menu 
 
-| Input | Action |
-|---|---|
-| `W` / `A` / `S` / `D` | Move |
-| Arrow Keys | Move |
-| Mouse | Aim |
-| Left Mouse Button | Throw Axe |
-| `Space` | Dash |
-| `E` | Activate Charge |
-| `Esc` | Pause |
+## Built With
+- Godot Engine 4
+- GDScript
+- 
+## Assets & Credits
+
+The original game artwork and resources were obtained from itch.io.
+The main asset pack used in this project is:
+
+**Ninja Adventure Asset Pack**
+- Creators: Pixel-Boy & AAA
+- Source: https://pixel-boy.itch.io/ninja-adventure-asset-pack
+- License: CC0 1.0 Universal
+
+For more information about the assets used, check:
+`docs/ASSET_ATTRIBUTION.md`
 
 ## Screenshots
+<img width="1280" height="720" alt="Press Start 2P" src="https://github.com/user-attachments/assets/f9928d70-031e-4c69-b282-e056bb688d3a" />
+<img width="1375" height="752" alt="pic 8" src="https://github.com/user-attachments/assets/5fb182a9-3c06-4020-8d5c-d7dc6372e6b6" />
+<img width="1372" height="761" alt="pic 1" src="https://github.com/user-attachments/assets/be0f7058-70b7-41c4-a42c-26e436640a39" />
+<img width="1380" height="745" alt="pic 9" src="https://github.com/user-attachments/assets/02ebc65d-0d79-45a3-b1b0-0fc24a99df2f" />
+<img width="1392" height="770" alt="pic 2" src="https://github.com/user-attachments/assets/96824e28-7745-48ed-b195-7ce075b85c43" />
+<img width="1372" height="747" alt="pic 3" src="https://github.com/user-attachments/assets/f31d2774-3488-46d2-8756-0f35d975285e" />
+<img width="1388" height="782" alt="pic 4" src="https://github.com/user-attachments/assets/072caf6c-28ec-4a1c-a93f-014c35c95d04" />
+<img width="1368" height="751" alt="pic 5" src="https://github.com/user-attachments/assets/4c758c72-15c6-47ef-982d-69c16f48d24a" />
+<img width="1392" height="766" alt="pic 6" src="https://github.com/user-attachments/assets/ac770b8f-7d56-4888-894f-46d8b83028dd" />
+<img width="1378" height="757" alt="pic 7" src="https://github.com/user-attachments/assets/1776df80-2f68-4b65-ad43-1c38901b2ebd" />
 
-Here are some screenshots from the actual game.
 
-![AxeBound Screenshot 1](https://github.com/user-attachments/assets/aadbed04-4434-4067-a631-bbd28b7c22bc)
+## AI Disclosure
 
-![AxeBound Screenshot 2](https://github.com/user-attachments/assets/2c0a72c6-759e-491f-b8be-ef9e1e9e9f83)
+I used AI as a learning and tutoring tool during development, mainly for understanding concepts and getting help when I was stuck.
+I wrote the game's code myself and did not use AI to generate code for the project.
 
-![AxeBound Screenshot 3](https://github.com/user-attachments/assets/40b15fa0-455e-4016-a7fa-c3ef86577a26)
-
-![AxeBound Screenshot 4](https://github.com/user-attachments/assets/a6b5ccfc-0b86-43f2-9f12-fa893d1e6c52)
-
-![AxeBound Screenshot 5](https://github.com/user-attachments/assets/941234ce-183f-43aa-874a-c5ddcd8907a2)
-
-![AxeBound Screenshot 6](https://github.com/user-attachments/assets/5c6929b0-35bf-43e2-ab07-b6e2a2189dd1)
-
-![AxeBound Screenshot 7](https://github.com/user-attachments/assets/8919f7ff-21e0-4c32-abf2-5da33a1dcf16)
-
-![AxeBound Screenshot 8](https://github.com/user-attachments/assets/0650a88b-b1d5-4dd0-ae58-ee52d8383aed)
-
-![AxeBound Screenshot 9](https://github.com/user-attachments/assets/293cdc13-20fb-481f-9018-f297269a9bf5)
-
-## Play AxeBound
-
-**Play in your browser:**
-
-[Play AxeBound on itch.io](https://x-harshit.itch.io/axebound)
-
-## Run the Project Locally
-
-You can download the source code and open it in Godot.
-
-1. Download or clone the repository.
-2. Extract the ZIP if you downloaded it.
-3. Open Godot Project Manager.
-4. Select **Import**.
-5. Select the `project.godot` file from the project folder.
-6. Open the project and press `F5` to run it.
-
-To clone the repository:
-
-```bash
-git clone https://github.com/x-harshit/AxeBound.git
-```
-
-## Tools and Technology
-
-- Godot Engine 4.7
-- GDScript
-- Godot Shader Language
-- Pixel-art graphics
-- Audio and visual effects
-
-## Credits and AI Disclosure
-
-AI tools were used during development for asset discovery and research. AI assistance was also used to edit this README.
-
-## Development Information
-
-- **Developer:** Harshit Kumar Nigam
-- **Game:** AxeBound
-- **Original development folder:** The Rituals
-- **Engine:** Godot Engine 4
-
-AxeBound was developed through multiple iterations of gameplay mechanics, level design, debugging and testing.
-
-## Links
-
-- [Play AxeBound](https://x-harshit.itch.io/axebound)
-- [GitHub Repository](https://github.com/x-harshit/AxeBound)
+## Thank You
+Thanks for checking out AxeBound and taking the time to explore the project!
+Made with love ❤️
