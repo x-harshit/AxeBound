@@ -1,7 +1,14 @@
 extends RefCounted
-class_name AxeWoodTheme
+class_name WoodTheme
+
+# Nine-patch helpers and shared widget factories for the campaign UI.
 
 const ASSETS := "res://content/axe_run/ui/"
+const TITLE_FONT := preload("res://theme/font_normal.ttf")
+const CREAM := Color(0.98, 0.92, 0.79)
+const MUTED := Color(0.89, 0.80, 0.68)
+const GOLD := Color(1.0, 0.79, 0.43)
+const MINT := Color(0.63, 0.93, 0.78)
 const PANEL := preload("res://content/axe_run/ui/nine_path_panel.png")
 const BACK := preload("res://content/axe_run/ui/nine_path_bg.png")
 const DARK := preload("res://content/axe_run/ui/nine_path_bg_2.png")
@@ -44,3 +51,45 @@ static func skin_slider(slider: HSlider) -> void:
 	slider.add_theme_stylebox_override("grabber_area_highlight", slice(BRIGHT_FILL, 7, 7, 6))
 	slider.add_theme_icon_override("grabber", GRAB)
 	slider.add_theme_icon_override("grabber_highlight", GRAB_HOVER)
+
+
+## Label styled like the rest of the campaign UI. [param pixel_font] switches
+## between the title font and the engine default.
+static func label(parent: Control, value: String, origin: Vector2, font_size: int, color: Color, pixel_font := true) -> Label:
+	var label := Label.new()
+	label.text = value
+	label.position = origin
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	if pixel_font:
+		label.add_theme_font_override("font", TITLE_FONT)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(label)
+	return label
+
+
+## Text button with hover/focus/pressed sounds routed through [param on_sound].
+## The cue is chosen from the button text at press time, so callers may set the
+## text after creating the button.
+static func button(parent: Control, tint: Color, on_sound := Callable()) -> Button:
+	var button := Button.new()
+	button.custom_minimum_size = Vector2(178, 49)
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	button.add_theme_font_override("font", TITLE_FONT)
+	button.add_theme_font_size_override("font_size", 19)
+	button.add_theme_color_override("font_color", tint)
+	button.add_theme_color_override("font_hover_color", CREAM)
+	button.add_theme_color_override("font_focus_color", CREAM)
+	skin_button(button)
+	button.mouse_entered.connect(func(): _play_sound(on_sound, &"menu_move"))
+	button.focus_entered.connect(func(): _play_sound(on_sound, &"menu_move"))
+	button.pressed.connect(func():
+		var cue: StringName = &"menu_back" if button.text in ["Back", "Title screen"] else &"menu_accept"
+		_play_sound(on_sound, cue))
+	parent.add_child(button)
+	return button
+
+
+static func _play_sound(on_sound: Callable, cue: StringName) -> void:
+	if on_sound.is_valid():
+		on_sound.call(cue)

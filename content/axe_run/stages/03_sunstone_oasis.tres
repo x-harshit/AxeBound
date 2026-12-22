@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="StageRules" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://system/axe_run/stage_rules.gd" id="1_rules"]
+
+[resource]
+script = ExtResource("1_rules")
+weapon_name = "Stonecleaver"
+weapon_damage = 2
+split_effect = 1
+split_move = 4
+split_radius = 42.0
+split_damage = 2
+split_name = "Stone shockwave"
+boss_health = 48
+boss_first_move = 4
+boss_second_move = 1
+boss_third_move = 0
+mob_move_primary = 1
+mob_move_secondary = 4
+elite_second_move = 8
+warden_wave = 2
+palette = Color(1, 0.92, 0.78, 1)

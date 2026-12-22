@@ -19,9 +19,7 @@ signal teleported
 		if is_node_ready():
 			update_actor()
 
-@export var team:ResourceDamageTeam:
-	set(v):
-		team = v
+@export var team:ResourceDamageTeam
 
 
 var actor:ActorSprite
@@ -30,7 +28,7 @@ var move_vector := Vector2.ZERO:
 		move_vector = v
 		if sprite and move_vector.length():
 			sprite.direction = move_vector.normalized()
-var state:State
+var state: State = State.IDLE
 var just_teleport := false
 
 @onready var sprite: SpriteCharacter = $Sprite

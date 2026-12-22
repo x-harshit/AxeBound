@@ -28,13 +28,13 @@ var target:Node2D:
 		set_process(target != null)
 
 
-func _ready() -> void:
+func _ready():
 	add_to_group("camera")
 	current_cell = world_to_grid(global_position)
 	set_process(false)
 
 
-func _process(delta: float) -> void:
+func _process(delta):
 	if Engine.is_editor_hint():
 		return
 	if not is_instance_valid(target):
@@ -43,7 +43,7 @@ func _process(delta: float) -> void:
 	go_to_world_position(target.global_position)
 
 
-func get_world_position()->Vector2:
+func get_world_position():
 	return current_cell*grid_size
 
 
@@ -60,8 +60,8 @@ func go_to_cell(cell_target:Vector2):
 		tween.kill()
 	tween = create_tween()
 	tween.tween_property(self,"position",grid_to_world(current_cell),transition_time).set_trans(animation_trans).set_ease(animation_ease)
-	await tween.finished
-	animation_finished.emit()
+	# connect instead of awaiting: killing the tween for a new cell never resumes the old await
+	tween.finished.connect(animation_finished.emit)
 
 
 func set_world_position(world_pos:Vector2):

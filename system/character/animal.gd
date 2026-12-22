@@ -35,7 +35,7 @@ var current_image:= 0.0:
 	set(v):
 		current_image =  wrap(v,0,image_list.size())
 		update_animation()
-var move_vector:Vector2
+var move_vector := Vector2.ZERO
 var velocity := Vector2.ZERO
 
 
@@ -53,11 +53,12 @@ func _process(delta: float) -> void:
 	if move_vector.length():
 		if move_vector.x != 0:
 			sprite.flip_h = sign(move_vector.x) != -1
-		velocity = velocity.move_toward(move_vector*(speed*delta),acceleration*delta)
+		# speed is in pixels per second; acceleration was tuned per 60 Hz frame
+		velocity = velocity.move_toward(move_vector.normalized() * float(speed), acceleration * 60.0 * delta)
 	else:
-		velocity = velocity.move_toward(Vector2.ZERO,acceleration*delta)
+		velocity = velocity.move_toward(Vector2.ZERO, acceleration * 60.0 * delta)
 	if velocity.length():
 		anim = Anim.MOVING
 	else:
 		anim = Anim.IDLE
-	global_position += velocity
+	global_position += velocity * delta

@@ -4,8 +4,7 @@ extends Node2D
 class_name BehaviorFollowPath
 
 
-## A behavior node which can be assigned to a character so that it follows 
-## a path, with different parameters.
+# Walks the parent node along a Path2D, with optional pauses at points.
 
 
 signal end_reached
@@ -47,7 +46,7 @@ var wait_timer:Timer
 var curve:Curve2D
 
 
-func _get_property_list()->Array:
+func _get_property_list():
 	var properties = []
 	# WAIT TIME
 	var wait_time_usage = PROPERTY_USAGE_NO_EDITOR
@@ -72,7 +71,7 @@ func _get_property_list()->Array:
 	return properties
 
 
-func _ready() -> void:
+func _ready():
 	if Engine.is_editor_hint():
 		return
 	parent = get_parent() as Node2D
@@ -82,7 +81,7 @@ func _ready() -> void:
 	setup_path()
 
 
-func setup_path() -> void:
+func setup_path():
 	wait_timer.stop()
 	curve = path.curve if is_instance_valid(path) else null
 	point_count = curve.point_count if curve else 0
@@ -93,14 +92,14 @@ func setup_path() -> void:
 
 
 func update_process():
-	var has_mover := parent != null and "move_vector" in parent
-	var can_move := has_mover and point_count > 1 and active
+	var has_mover = parent != null and "move_vector" in parent
+	var can_move = has_mover and point_count > 1 and active
 	set_process(can_move and wait_timer.is_stopped())
 	if has_mover and not can_move:
 		parent.move_vector = Vector2.ZERO
 
 
-func _process(delta: float) -> void:
+func _process(delta):
 	if Engine.is_editor_hint():
 		return
 	if not is_instance_valid(path):
@@ -148,7 +147,7 @@ func wait(time := 1.0):
 	update_process()
 
 
-func is_at_end():
+func is_at_end() -> bool:
 	return point_id == point_count -1 or point_id == 0
 
 
@@ -165,11 +164,11 @@ func update_target_pos():
 	target_pos = path.to_global(curve.get_point_position(point_id))
 
 
-func get_closest_point()->int:
+func get_closest_point() -> int:
 	var max_dist = INF
 	var final_point := 0
 	for point in curve.point_count:
-		var point_pos =  curve.get_point_position(point)
+		var point_pos = curve.get_point_position(point)
 		var dist = global_position.distance_squared_to(path.to_global(point_pos))
 		if dist < max_dist:
 			max_dist = dist
@@ -177,9 +176,9 @@ func get_closest_point()->int:
 	return final_point
 
 
-func distance_to_target()->float:
-	return sqrt(global_position.distance_squared_to(target_pos))
+func distance_to_target() -> float:
+	return global_position.distance_to(target_pos)
 
 
-func is_point_reached()->bool:
+func is_point_reached() -> bool:
 	return distance_to_target() < precision

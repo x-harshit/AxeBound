@@ -1,9 +1,9 @@
-[gd_resource type="TileSet" format=3]
+[gd_resource type="TileSet" format=3 uid="uid://b86caryyu8vba"]
 
-[ext_resource type="Texture2D" path="res://content/axe_run/assets/tiles_field.png" id="field"]
-[ext_resource type="Texture2D" path="res://content/axe_run/assets/tiles_floor.png" id="floor"]
-[ext_resource type="Texture2D" path="res://content/axe_run/assets/tiles_floordetail.png" id="floordetail"]
-[ext_resource type="Texture2D" path="res://content/axe_run/assets/tiles_water.png" id="water"]
+[ext_resource type="Texture2D" uid="uid://by65mawh4vyno" path="res://content/axe_run/assets/tiles_field.png" id="field"]
+[ext_resource type="Texture2D" uid="uid://dsg7yyqcn4gor" path="res://content/axe_run/assets/tiles_floor.png" id="floor"]
+[ext_resource type="Texture2D" uid="uid://bnjgvw3f4cqd4" path="res://content/axe_run/assets/tiles_floordetail.png" id="floordetail"]
+[ext_resource type="Texture2D" uid="uid://dhwql5xtep2d6" path="res://content/axe_run/assets/tiles_water.png" id="water"]
 
 [sub_resource type="TileSetAtlasSource" id="field"]
 texture = ExtResource("field")

@@ -1,5 +1,5 @@
 extends Node2D
-class_name AxeRunAudio
+class_name RunAudio
 
 const TITLE := preload("res://content/axe_run/audio/title.ogg")
 const GUARDIAN := preload("res://content/axe_run/audio/guardian.ogg")
@@ -8,13 +8,16 @@ const DRAGON := preload("res://content/axe_run/audio/dragon.ogg")
 const PORTAL := preload("res://content/axe_run/audio/portal_loop.wav")
 const TERRAIN := [&"step_grass", &"step_mud", &"step_sand", &"step_snow", &"step_stone"]
 const ELEMENTS := {
-	AxeEnemy.Move.ROOTS: &"roots",
-	AxeEnemy.Move.WATER: &"water",
-	AxeEnemy.Move.STONE: &"stone",
-	AxeEnemy.Move.FROST: &"frost",
-	AxeEnemy.Move.FLAME: &"fire",
-	AxeEnemy.Move.THUNDER: &"thunder",
+	Enemy.Move.ROOTS: &"roots",
+	Enemy.Move.WATER: &"water",
+	Enemy.Move.STONE: &"stone",
+	Enemy.Move.FROST: &"frost",
+	Enemy.Move.FLAME: &"fire",
+	Enemy.Move.THUNDER: &"thunder",
 }
+
+# [stream, base volume in db, min gap between repeats]
+# volumes and gaps were tuned by ear, careful changing them
 const CUES := {
 	&"throw": [preload("res://content/axe_run/audio/throw.wav"), -13, 0.08],
 	&"charged_blade": [preload("res://content/axe_run/audio/charged_blade.wav"), -12, 0.025],
@@ -65,7 +68,7 @@ const CUES := {
 }
 const MAX_WORLD_VOICES := 18
 
-var enabled := DisplayServer.get_name() != "headless"
+var enabled = DisplayServer.get_name() != "headless"
 var world_paused := false
 var decks: Array[AudioStreamPlayer] = []
 var deck_mix := [0.0, 0.0]
@@ -79,28 +82,29 @@ var portal_player: AudioStreamPlayer2D
 var portal_open := false
 var world_voices: Node2D
 var cue_clock := 0.0
-var cue_last: Dictionary = {}
-var random := RandomNumberGenerator.new()
+var cue_last = {}
+var random = RandomNumberGenerator.new()
 
 
-func _ready() -> void:
+func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	random.randomize()
-	var sfx_index := AudioServer.get_bus_index(AxeRunHud.SFX_BUS)
+	var sfx_index = AudioServer.get_bus_index(RunHud.SFX_BUS)
+	# a limiter keeps a stack of hits from clipping
 	if sfx_index >= 0 and AudioServer.get_bus_effect_count(sfx_index) == 0:
-		var limiter := AudioEffectLimiter.new()
+		var limiter = AudioEffectLimiter.new()
 		limiter.ceiling_db = -3.0
 		AudioServer.add_bus_effect(sfx_index, limiter)
 	world_voices = Node2D.new()
 	add_child(world_voices)
-	for index in 2:
-		var player := AudioStreamPlayer.new()
-		player.bus = AxeRunHud.MUSIC_BUS
+	for i in 2:
+		var player = AudioStreamPlayer.new()
+		player.bus = RunHud.MUSIC_BUS
 		player.volume_db = -65.0
 		add_child(player)
 		decks.append(player)
 	portal_player = spatial_voice(Vector2.ZERO, self)
-	var loop := PORTAL.duplicate() as AudioStreamWAV
+	var loop = PORTAL.duplicate() as AudioStreamWAV
 	loop.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	loop.loop_begin = 0
 	loop.loop_end = roundi(loop.get_length() * loop.mix_rate)
@@ -108,16 +112,16 @@ func _ready() -> void:
 	portal_player.volume_db = -26.0
 
 
-func _process(delta: float) -> void:
+func _process(delta):
 	cue_clock += delta
 	duck_time = maxf(0.0, duck_time - delta)
-	var target := -12.0 if world_paused else duck_target if duck_time > 0.0 else 0.0
+	var target = -12.0 if world_paused else duck_target if duck_time > 0.0 else 0.0
 	music_duck = move_toward(music_duck, target, delta * (52.0 if target < music_duck else 16.0))
-	for index in 2:
-		decks[index].volume_db = maxf(-65.0, linear_to_db(maxf(0.001, deck_mix[index])) - 16.0 + music_duck)
+	for i in 2:
+		decks[i].volume_db = maxf(-65.0, linear_to_db(maxf(0.001, deck_mix[i])) - 16.0 + music_duck)
 
 
-func score(stream: AudioStreamOggVorbis) -> void:
+func score(stream: AudioStreamOggVorbis):
 	if not enabled or requested_score == stream:
 		return
 	requested_score = stream
@@ -125,14 +129,14 @@ func score(stream: AudioStreamOggVorbis) -> void:
 		fade.kill()
 	fade = create_tween().set_parallel()
 	if not stream:
-		for index in 2:
-			fade.tween_method(set_deck_level.bind(index), deck_mix[index], 0.0, 0.55)
+		for i in 2:
+			fade.tween_method(set_deck_level.bind(i), deck_mix[i], 0.0, 0.55)
 		fade.chain().tween_callback(stop_deck.bind(0))
 		fade.tween_callback(stop_deck.bind(1))
 		return
 	if decks[1 - current_deck].stream == stream or decks[current_deck].stream != stream:
 		current_deck = 1 - current_deck
-	var next := decks[current_deck]
+	var next = decks[current_deck]
 	if next.stream != stream or not next.playing:
 		next.stop()
 		deck_mix[current_deck] = 0.0
@@ -140,28 +144,28 @@ func score(stream: AudioStreamOggVorbis) -> void:
 		stream.loop = true
 		next.stream = stream
 		next.play()
-	var previous := 1 - current_deck
+	var previous = 1 - current_deck
 	fade.tween_method(set_deck_level.bind(previous), deck_mix[previous], 0.0, 0.55)
 	fade.tween_method(set_deck_level.bind(current_deck), deck_mix[current_deck], 1.0, 0.75)
 	fade.chain().tween_callback(stop_deck.bind(previous))
 
 
-func stop_deck(index: int) -> void:
+func stop_deck(index: int):
 	decks[index].stop()
 
 
-func set_deck_level(level: float, index: int) -> void:
+func set_deck_level(level: float, index: int):
 	deck_mix[index] = level
 
 
-func duck(db := -6.0, duration := 0.70) -> void:
+func duck(db := -6.0, duration := 0.70):
 	duck_target = minf(db, duck_target) if duck_time > 0.0 else db
 	duck_time = maxf(duration, duck_time)
 
 
 func spatial_voice(at: Vector2, parent: Node2D) -> AudioStreamPlayer2D:
-	var voice := AudioStreamPlayer2D.new()
-	voice.bus = AxeRunHud.SFX_BUS
+	var voice = AudioStreamPlayer2D.new()
+	voice.bus = RunHud.SFX_BUS
 	voice.max_distance = 440.0
 	voice.attenuation = 0.72
 	voice.panning_strength = 0.64
@@ -170,26 +174,26 @@ func spatial_voice(at: Vector2, parent: Node2D) -> AudioStreamPlayer2D:
 	return voice
 
 
-func play_cue(id: StringName, at := Vector2.INF, boost := 0.0, pitch := 1.0) -> void:
+func play_cue(id: StringName, at := Vector2.INF, boost := 0.0, pitch := 1.0):
 	if not enabled:
 		return
-	var config: Array = CUES[id]
-	var positional := at != Vector2.INF
+	var config = CUES[id]
+	var positional = at != Vector2.INF
 	if positional and world_paused:
 		return
-	var last: float = cue_last.get(id, -10.0)
+	var last = cue_last.get(id, -10.0)
 	if cue_clock - last < float(config[2]):
 		return
-	var volume := float(config[1]) + boost
+	var volume = float(config[1]) + boost
 	if positional and not reserve_world_voice(volume):
 		return
 	cue_last[id] = cue_clock
-	var voice: Node
+	var voice
 	if positional:
 		voice = spatial_voice(at, world_voices)
 	else:
-		var centered := AudioStreamPlayer.new()
-		centered.bus = AxeRunHud.SFX_BUS
+		var centered = AudioStreamPlayer.new()
+		centered.bus = RunHud.SFX_BUS
 		add_child(centered)
 		voice = centered
 	voice.stream = config[0]
@@ -202,9 +206,10 @@ func play_cue(id: StringName, at := Vector2.INF, boost := 0.0, pitch := 1.0) -> 
 func reserve_world_voice(volume: float) -> bool:
 	if world_voices.get_child_count() < MAX_WORLD_VOICES:
 		return true
+	# all slots busy, kick the quietest one if it is quieter than what we want to play
 	var quietest: AudioStreamPlayer2D
 	for child in world_voices.get_children():
-		var voice := child as AudioStreamPlayer2D
+		var voice = child as AudioStreamPlayer2D
 		if not voice.is_queued_for_deletion() and (not quietest or voice.volume_db < quietest.volume_db):
 			quietest = voice
 	if not quietest or quietest.volume_db >= volume:
@@ -215,11 +220,11 @@ func reserve_world_voice(volume: float) -> bool:
 	return true
 
 
-func play_element(move: AxeEnemy.Move, at: Vector2, damage: int) -> void:
+func play_element(move, at: Vector2, damage: int):
 	play_cue(ELEMENTS[move], at, 0.0 if damage > 0 else -3.0, 1.0 if damage > 0 else 1.14)
 
 
-func open_portal(at: Vector2) -> void:
+func open_portal(at: Vector2):
 	play_cue(&"portal_open")
 	if enabled:
 		portal_open = true
@@ -227,19 +232,19 @@ func open_portal(at: Vector2) -> void:
 		portal_player.play()
 
 
-func reset_world() -> void:
+func reset_world():
 	portal_open = false
 	stop_world_voices()
 
 
-func stop_world_voices() -> void:
+func stop_world_voices():
 	portal_player.stop()
 	for voice in world_voices.get_children():
 		voice.stop()
 		voice.queue_free()
 
 
-func set_world_paused(paused: bool) -> void:
+func set_world_paused(paused: bool):
 	world_paused = paused
 	if paused:
 		stop_world_voices()
@@ -247,8 +252,7 @@ func set_world_paused(paused: bool) -> void:
 		portal_player.play()
 
 
-
-func _exit_tree() -> void:
+func _exit_tree():
 	for player in get_children():
 		if player is AudioStreamPlayer or player is AudioStreamPlayer2D:
 			player.stop()

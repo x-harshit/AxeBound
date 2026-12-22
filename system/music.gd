@@ -51,8 +51,9 @@ func begin_fade(time: float) -> void:
 
 
 func finish_fade() -> void:
-	var replacement := next_stream
-	var was_playing := playing
+	# play_music wipes the fade vars, so grab what we need first
+	var replacement = next_stream
+	var was_playing = playing
 	play_music(replacement)
 	if was_playing:
 		music_stopped.emit()
@@ -65,7 +66,7 @@ func cancel_fade() -> void:
 	next_stream = null
 
 
-func _exit_tree() -> void:
+func _exit_tree():
 	cancel_fade()
 	stop()
 	stream = null

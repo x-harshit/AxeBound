@@ -8,8 +8,10 @@ var label_debug:Label
 
 @export var resource_environment:ResourceEnvironment:
 	set(v):
+		if resource_environment and resource_environment.changed.is_connected(update_debug_info):
+			resource_environment.changed.disconnect(update_debug_info)
 		resource_environment = v
-		if Engine.is_editor_hint():
+		if Engine.is_editor_hint() and resource_environment:
 			resource_environment.changed.connect(update_debug_info)
 			update_debug_info()
 

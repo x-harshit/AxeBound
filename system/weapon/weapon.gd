@@ -55,6 +55,3 @@ func update_weapon():
 			sprite.offset = Vector2(-7,-5)*direction
 			show_behind_parent = direction.y >= 0
 
-
-func use_weapon():
-	print("use_weapon")

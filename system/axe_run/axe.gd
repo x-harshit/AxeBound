@@ -1,11 +1,11 @@
 extends Node2D
-class_name ReturningAxe
+class_name Axe
 
 signal hit_landed(at: Vector2, surface: Impact)
 signal launched(at: Vector2)
 signal caught
 signal returning
-signal charged_hit(enemy: AxeEnemy)
+signal charged_hit(enemy: Enemy)
 
 enum Impact {ENEMY, ARMOR, WALL}
 enum Phase {HELD, OUTBOUND, RETURNING, QUEUED}
@@ -14,24 +14,24 @@ const RANGE := 176.0
 const OUTBOUND_SPEED := 350.0
 const RETURN_SPEED := 405.0
 
-var hero: AxeHero
+var hero: Hero
 var enemy_list: Node2D
-var phase := Phase.HELD
-var reach := RANGE
-var launch_delay := 0.0
-var damage := 1
+var phase: Phase = Phase.HELD
+var reach = RANGE
+var launch_delay = 0.0
+var damage = 1
 var trail_color := Color(1.0, 0.76, 0.38)
 var echo := false
 var powered := false
 var charged_payload := false
 var direction := Vector2.ZERO
-var distance_left := 0.0
-var hit_enemies: Dictionary = {}
+var distance_left = 0.0
+var hit_enemies := {}
 var blade: Sprite2D
 var trail := PackedVector2Array()
 
 
-func _ready() -> void:
+func _ready():
 	z_index = 6
 	blade = Sprite2D.new()
 	blade.texture = SPRITE
@@ -40,9 +40,9 @@ func _ready() -> void:
 
 
 func throw_toward(target: Vector2, delay := 0.0) -> bool:
-	if phase != Phase.HELD or not hero.active:
+	if phase != Phase.HELD or !hero.active:
 		return false
-	var origin := hero.hand_position()
+	var origin = hero.hand_position()
 	direction = origin.direction_to(target)
 	if direction == Vector2.ZERO:
 		return false
@@ -56,55 +56,58 @@ func throw_toward(target: Vector2, delay := 0.0) -> bool:
 	if launch_delay > 0.0:
 		phase = Phase.QUEUED
 	else:
-		release_blade()
+		release()
 	return true
 
 
-func release_blade() -> void:
+func release():
 	phase = Phase.OUTBOUND
 	show()
 	launched.emit(global_position)
 
 
-func _physics_process(delta: float) -> void:
+func _physics_process(delta):
 	if phase == Phase.HELD or not hero.active:
 		return
 	if phase == Phase.QUEUED:
 		launch_delay -= delta
 		if launch_delay <= 0.0:
-			release_blade()
+			release()
 		else:
 			return
-	var start := global_position
+
+	var start = global_position
 	trail.append(start)
 	if trail.size() > 7:
 		trail.remove_at(0)
 	blade.rotation += delta * 28.0
+
 	if phase == Phase.OUTBOUND:
-		var step := minf(delta * OUTBOUND_SPEED, distance_left)
-		var finish := start + direction * step
-		var wall := get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(start, finish, 1))
+		var step = minf(delta * OUTBOUND_SPEED, distance_left)
+		var finish = start + direction * step
+		var wall = get_world_2d().direct_space_state.intersect_ray(
+			PhysicsRayQueryParameters2D.create(start, finish, 1))
 		if not wall.is_empty():
 			finish = wall.position
-		var enemy := first_enemy(start, finish)
+		var enemy = closest_enemy(start, finish)
 		if enemy:
 			global_position = Geometry2D.get_closest_point_to_segment(enemy.hit_center(), start, finish)
-			strike(enemy)
-			begin_return()
+			hit_enemy(enemy)
+			start_return()
 		else:
 			global_position = finish
 			distance_left -= step
 			if distance_left <= 0.0 or not wall.is_empty():
-				begin_return()
+				start_return()
 				if not wall.is_empty():
 					hit_landed.emit(finish, Impact.WALL)
 	else:
-		var hand := hero.hand_position()
-		var finish := start.move_toward(hand, RETURN_SPEED * delta)
-		for node in enemy_list.get_children():
-			var enemy := node as AxeEnemy
-			if enemy and can_hit(enemy, start, finish):
-				strike(enemy)
+		var hand = hero.hand_position()
+		var finish = start.move_toward(hand, RETURN_SPEED * delta)
+		for node in _enemies():
+			var enemy = node as Enemy
+			if enemy and touches(enemy, start, finish):
+				hit_enemy(enemy)
 		global_position = finish
 		if finish.distance_squared_to(hand) < 49.0:
 			phase = Phase.HELD
@@ -115,32 +118,39 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
-func begin_return() -> void:
+func start_return():
 	phase = Phase.RETURNING
 	returning.emit()
 
 
-func can_hit(enemy: AxeEnemy, start: Vector2, finish: Vector2) -> bool:
+func touches(enemy: Enemy, start: Vector2, finish: Vector2) -> bool:
 	if not enemy.is_alive() or hit_enemies.has(enemy.get_instance_id()):
 		return false
-	var closest := Geometry2D.get_closest_point_to_segment(enemy.hit_center(), start, finish)
+	var closest = Geometry2D.get_closest_point_to_segment(enemy.hit_center(), start, finish)
 	return closest.distance_to(enemy.hit_center()) < enemy.hit_radius + 5.0
 
 
-func first_enemy(start: Vector2, finish: Vector2) -> AxeEnemy:
-	var first: AxeEnemy
-	var closest := INF
-	for node in enemy_list.get_children():
-		var enemy := node as AxeEnemy
-		if enemy and can_hit(enemy, start, finish):
-			var distance := start.distance_squared_to(enemy.hit_center())
-			if distance < closest:
+func closest_enemy(start: Vector2, finish: Vector2) -> Enemy:
+	var first: Enemy
+	var best := INF
+	for node in _enemies():
+		var enemy = node as Enemy
+		if enemy and touches(enemy, start, finish):
+			var dist = start.distance_squared_to(enemy.hit_center())
+			if dist < best:
 				first = enemy
-				closest = distance
+				best = dist
 	return first
 
 
-func strike(enemy: AxeEnemy) -> void:
+## Children of the enemy layer, or an empty list when the axe is used without one.
+func _enemies() -> Array[Node]:
+	if not is_instance_valid(enemy_list):
+		return []
+	return enemy_list.get_children()
+
+
+func hit_enemy(enemy: Enemy) -> void:
 	hit_enemies[enemy.get_instance_id()] = true
 	enemy.take_axe_hit(global_position, damage)
 	if charged_payload:
@@ -149,7 +159,7 @@ func strike(enemy: AxeEnemy) -> void:
 	hit_landed.emit(enemy.hit_center(), Impact.ARMOR if enemy.boss or enemy.elite else Impact.ENEMY)
 
 
-func _draw() -> void:
-	for index in range(1, trail.size()):
-		var alpha := float(index) / trail.size() * 0.64
-		draw_line(to_local(trail[index - 1]), to_local(trail[index]), Color(trail_color, alpha), 1.0, true)
+func _draw():
+	for i in range(1, trail.size()):
+		var alpha = float(i) / trail.size() * 0.64
+		draw_line(to_local(trail[i - 1]), to_local(trail[i]), Color(trail_color, alpha), 1.0, true)

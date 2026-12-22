@@ -165,7 +165,7 @@ gradient = SubResource("Gradient_kshit")
 [node name="World" type="Node2D"]
 script = ExtResource("1_804hp")
 starting_map = ExtResource("2_7kl5b")
-stating_weapon = ExtResource("3_gy5i3")
+starting_weapon = ExtResource("3_gy5i3")
 
 [node name="Pivot" type="Node2D" parent="."]
 unique_name_in_owner = true

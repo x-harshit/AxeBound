@@ -18,7 +18,7 @@ func _ready() -> void:
 	get_parent().visible = true
 
 
-func play(type):
+func play(type: Type) -> void:
 	if tween:
 		tween.kill()
 	match type:
@@ -33,7 +33,7 @@ func play(type):
 	finished.emit()
 
 
-func fade(alpha:float,time = 0.3):
+func fade(alpha:float,time := 0.3) -> void:
 	if tween:
 		tween.kill()
 	tween = create_tween()

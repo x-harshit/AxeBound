@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="StageRules" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://system/axe_run/stage_rules.gd" id="1_rules"]
+
+[resource]
+script = ExtResource("1_rules")
+weapon_name = "Ember Edge"
+weapon_damage = 3
+split_effect = 3
+split_move = 6
+split_radius = 25.0
+split_damage = 0
+split_name = "Ember burn"
+boss_health = 86
+boss_first_move = 6
+boss_second_move = 1
+boss_third_move = 8
+mob_move_primary = 6
+mob_move_secondary = 1
+elite_second_move = 8
+warden_wave = 2
+palette = Color(0.91, 0.77, 0.83, 1)

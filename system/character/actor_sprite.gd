@@ -9,7 +9,7 @@ enum State {IDLE,DEAD}
 @onready var weapon: Weapon = get_node_or_null("Weapon")
 @onready var hitbox: Hitbox = $Hitbox
 @onready var particle_damage: Particle = get_node_or_null("ParticleDamage")
-var state
+var state: State = State.IDLE
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
@@ -30,10 +30,13 @@ func damage_fx():
 		particle_damage.restart()
 
 
-func flash(time = 0.2):
-	sprite.modulate = Color(5,5,5)
-	await get_tree().create_timer(time).timeout
-	sprite.modulate = Color.WHITE
+func flash(time := 0.2):
+	sprite.modulate = Color(5, 5, 5)
+	# a tween dies together with the node; awaiting a timer here used to resume on a
+	# freed actor and print "previously freed instance" errors
+	var tween = create_tween()
+	tween.tween_interval(time)
+	tween.tween_callback(func(): sprite.modulate = Color.WHITE)
 
 
 func shake(intensity := 2.0,time := 0.1):

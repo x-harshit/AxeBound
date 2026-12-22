@@ -2,7 +2,8 @@ extends Node2D
 
 
 @export var starting_map:PackedScene
-@export var stating_weapon:ResourceWeapon
+## Weapon resource reserved for the player.
+@export var starting_weapon:ResourceWeapon
 
 var map:Map
 

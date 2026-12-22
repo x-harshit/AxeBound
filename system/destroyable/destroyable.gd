@@ -50,10 +50,12 @@ func shake(intensity := 1.0,time := 0.1):
 	await tween.finished
 
 
-func flash(time = 0.2):
-	sprite.modulate = Color(5,5,5)
-	await get_tree().create_timer(time).timeout
-	sprite.modulate = Color.WHITE
+func flash(time := 0.2):
+	sprite.modulate = Color(5, 5, 5)
+	# tween instead of an awaited timer so the reset cannot fire after queue_free()
+	var tween = create_tween()
+	tween.tween_interval(time)
+	tween.tween_callback(func(): sprite.modulate = Color.WHITE)
 
 
 func destroy():

@@ -1,4 +1,5 @@
 [gd_scene format=3]
+[ext_resource type="Resource" path="res://content/axe_run/stages/05_ember_citadel.tres" id="rules"]
 
 [ext_resource type="Texture2D" path="res://content/axe_run/assets/tiles_dungeon.png" id="dungeon"]
 [ext_resource type="Texture2D" path="res://content/axe_run/assets/flame.png" id="flame"]
@@ -64,6 +65,7 @@ boss_idle = ExtResource("tengu_idle")
 boss_attack = ExtResource("tengu_attack")
 boss_frame_size = 82
 music = ExtResource("music")
+rules = ExtResource("rules")
 
 [node name="Ground" type="TileMapLayer" parent="."]
 z_index = -12

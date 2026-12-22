@@ -17,15 +17,6 @@ const ANIMATION_DATA := {
 	Anim.ABILITY_2:[6],
 }
 
-var resource_character:ResourceCharacter:
-	set(v):
-		resource_character = v
-		if !resource_character:
-			return
-		if !is_inside_tree():
-			await ready
-
-
 var anim:Anim = Anim.IDLE:
 	set(v):
 		if anim == v:
@@ -57,7 +48,7 @@ func _process(delta: float) -> void:
 	current_image += IMAGE_SPEED*delta
 
 
-func direction_to_frame(direction) -> int:
+func direction_to_frame(direction: Vector2) -> int:
 	match anim:
 		Anim.DEAD:
 			return 0

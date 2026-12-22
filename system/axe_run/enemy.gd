@@ -1,31 +1,44 @@
 extends CharacterBody2D
-class_name AxeEnemy
+class_name Enemy
 
-signal defeated(enemy: AxeEnemy)
-signal attack_released(enemy: AxeEnemy)
-signal attack_warned(enemy: AxeEnemy)
+## Arena enemy for the Returning Axe campaign.
+##
+## An Enemy walks toward the hero (A* on the stage grid when a StageMap is
+## available), and every few seconds winds up one of its [member specials].
+## The windup is telegraphed with [member threat_points], then attack_released
+## lets run.gd turn the move into hazards, shots or a lunge. The base class
+## covers regular mobs, elites and guardians; Warden and Dragon extend it.
+
+signal defeated(enemy: Enemy)
+signal attack_released(enemy: Enemy)
+signal attack_warned(enemy: Enemy)
 signal phase_changed(phase: int)
 
-enum Move {NONE, POUNCE, ROOTS, WATER, STONE, FROST, FLAME, THUNDER, BOLTS}
+enum Move {NONE, POUNCE, ROOTS, WATER, STONE, FROST, FLAME, THUNDER, BOLTS, CALL}
 
-const MOVE_NAMES := ["", "Lunge", "Bamboo snare", "Tidal eruption", "Stone spikes", "Frost field", "Fire breath", "Storm strike", "Spirit volley"]
+const MOVE_NAMES: Array[String] = ["", "Lunge", "Bamboo snare", "Tidal eruption", "Stone spikes", "Frost field", "Fire breath", "Storm strike", "Spirit volley", "Spirit call"]
 const THREAT := Color(1.0, 0.33, 0.19)
 const PATH_RECHECK := 0.27
+## A boss past its first phase replaces every CALL_INTERVAL-th attack with
+## Move.CALL so run.gd can summon helpers (see run.gd: summon_adds).
+const CALL_INTERVAL := 4
 
-var hero: AxeHero
-var stage: AxeStageMap
+var hero: Hero
+var stage: StageMap
 var skins: Texture2D
 var attack_skin: Texture2D
 var boss := false
 var pattern := 0
-var specials: Array[Move] = []
-var current_move := Move.NONE
+var specials: Array[Enemy.Move] = []
+var current_move: Move = Move.NONE
 var attack_count := 0
 var threat_radius := 17.0
 var lunge_time := 0.0
 var lunge_speed := 0.0
 var phase_number := 1
 var elite := false
+## True for helpers summoned by Move.CALL: they give no loot and no kill credit.
+var is_add := false
 var chilled_unless := 0.0
 var burn_until := 0.0
 var next_burn_pulse := 0.0
@@ -51,6 +64,8 @@ var spawn_time := 0.38
 var knockback := Vector2.ZERO
 var death_time := 0.0
 var threat_points := PackedVector2Array()
+## Direction the body is currently facing; the Warden's ward is attached to it.
+var face_dir := Vector2.DOWN
 
 
 func _ready() -> void:
@@ -60,14 +75,14 @@ func _ready() -> void:
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	var body_shape := CollisionShape2D.new()
 	var circle := CircleShape2D.new()
-	circle.radius = 6.0 if not boss else 9.0
+	circle.radius = 9.0 if boss else 6.0
 	body_shape.shape = circle
 	add_child(body_shape)
 	sprite = Sprite2D.new()
 	sprite.texture = skins
-	sprite.hframes = skins.get_width() / frame_size
-	sprite.vframes = skins.get_height() / frame_size
-	sprite.position.y = -4.0 if not boss else -frame_size * 0.28
+	sprite.hframes = maxi(1, int(skins.get_width() / float(frame_size)))
+	sprite.vframes = maxi(1, int(skins.get_height() / float(frame_size)))
+	sprite.position.y = -frame_size * 0.28 if boss else -4.0
 	add_child(sprite)
 
 
@@ -107,6 +122,16 @@ func take_axe_hit(origin: Vector2, damage := 1) -> void:
 		defeated.emit(self)
 
 
+## Stops the enemy in place for [param duration] seconds, cancelling any
+## wind-up. Used by the Warden when its ward breaks.
+func stun(duration: float) -> void:
+	lunge_time = maxf(lunge_time, duration)
+	lunge_speed = 0.0
+	windup = 0.0
+	attack_pose = 0.0
+	threat_points.clear()
+
+
 func _physics_process(delta: float) -> void:
 	motion_clock += delta
 	if not is_alive():
@@ -116,13 +141,16 @@ func _physics_process(delta: float) -> void:
 			queue_free()
 		queue_redraw()
 		return
-	if not hero.active:
+	if hero == null or not hero.active:
 		return
+
+	# burning ticks once every 0.42s while the debuff is up
 	if motion_clock < burn_until and motion_clock >= next_burn_pulse:
 		next_burn_pulse += 0.42
 		take_axe_hit(global_position)
 		if not is_alive():
 			return
+
 	spawn_time = maxf(0.0, spawn_time - delta)
 	flash_time = maxf(0.0, flash_time - delta)
 	attack_pose = maxf(0.0, attack_pose - delta)
@@ -131,6 +159,7 @@ func _physics_process(delta: float) -> void:
 		sprite.modulate.a = 1.0 - spawn_time / 0.38
 		queue_redraw()
 		return
+
 	var to_hero := global_position.direction_to(hero.global_position)
 	if lunge_time > 0.0:
 		lunge_time = maxf(0.0, lunge_time - delta)
@@ -138,12 +167,14 @@ func _physics_process(delta: float) -> void:
 		if move_and_slide():
 			lunge_time = 0.0
 	elif not specials.is_empty():
-		update_combat(delta, to_hero)
+		update_attack(delta, to_hero)
 	else:
 		follow_hero(delta, to_hero)
+
 	if contact_clock <= 0.0 and global_position.distance_to(hero.global_position) < (17.0 if boss else 13.0):
 		hero.receive_damage(2 if boss and (pattern >= 4 or lunge_time > 0.0) else 1)
 		contact_clock = 0.80
+
 	animate_body(to_hero)
 	queue_redraw()
 
@@ -152,31 +183,46 @@ func follow_hero(delta: float, direct: Vector2, multiplier := 1.0) -> void:
 	path_clock -= delta
 	if path_clock <= 0.0:
 		path_clock = PATH_RECHECK + fmod(get_instance_id(), 9.0) * 0.01
-		var from := Vector2i((global_position / 16.0).floor())
-		var target := Vector2i((hero.global_position / 16.0).floor())
-		route.clear()
-		if stage.navigation.region.has_point(from) and stage.navigation.region.has_point(target):
-			for point in stage.navigation.get_point_path(from, target):
-				route.append(point)
-			if not route.is_empty():
-				route.remove_at(0)
+		refresh_route()
 	while not route.is_empty() and global_position.distance_squared_to(route[0]) < 36.0:
 		route.remove_at(0)
 	var course := global_position.direction_to(route[0]) if not route.is_empty() else direct
+
+	# keep a little gap between normal mobs so they don't stack up
 	var repulsion := Vector2.ZERO
 	if not boss:
 		for node in get_parent().get_children():
-			if node != self and node is AxeEnemy and node.is_alive():
-				var offset: Vector2 = global_position - node.global_position
-				if offset.length_squared() < 18.0 * 18.0:
-					repulsion += offset.normalized() * 0.58
+			var other := node as Enemy
+			if other == null or other == self or not other.is_alive():
+				continue
+			var offset := global_position - other.global_position
+			if offset.length_squared() < 18.0 * 18.0:
+				repulsion += offset.normalized() * 0.58
+
 	var chill_factor := (0.80 if boss else 0.49) if motion_clock < chilled_unless else 1.0
 	velocity = (course + repulsion).limit_length() * walk_speed * multiplier * chill_factor + knockback
 	knockback = knockback.move_toward(Vector2.ZERO, 420.0 * delta)
 	move_and_slide()
 
 
-func update_combat(delta: float, direct: Vector2) -> void:
+## Recomputes the A* route toward the hero on the stage grid. Without a stage
+## (or outside its navigation grid) the route stays empty and follow_hero just
+## walks straight at the hero.
+func refresh_route() -> void:
+	route.clear()
+	if stage == null or stage.navigation == null:
+		return
+	var from := Vector2i((global_position / float(StageMap.TILE_SIZE)).floor())
+	var target := Vector2i((hero.global_position / float(StageMap.TILE_SIZE)).floor())
+	if not stage.navigation.region.has_point(from) or not stage.navigation.region.has_point(target):
+		return
+	for point in stage.navigation.get_point_path(from, target):
+		route.append(point)
+	if not route.is_empty():
+		route.remove_at(0)
+
+
+func update_attack(delta: float, direct: Vector2) -> void:
 	if windup > 0.0:
 		windup = maxf(0.0, windup - delta)
 		if windup == 0.0:
@@ -186,7 +232,7 @@ func update_combat(delta: float, direct: Vector2) -> void:
 		return
 	var distance := global_position.distance_to(hero.global_position)
 	var can_attack := distance < (208.0 if boss else 99.0)
-	if not can_attack or not boss and not has_clear_shot():
+	if not can_attack or (not boss and not clear_line()):
 		follow_hero(delta, direct)
 		return
 	if boss or distance > 68.0:
@@ -209,14 +255,19 @@ func combat_phase() -> int:
 
 
 func next_move() -> Move:
-	var attack_index := attack_count
 	attack_count += 1
+	if specials.is_empty():
+		return Move.POUNCE
+	# A guardian opens the fight with its signature move only.
 	if boss and phase_number == 1:
 		return specials[0]
-	return specials[attack_index % specials.size()]
+	# Later phases mix in a spirit call every few attacks.
+	if boss and attack_count % CALL_INTERVAL == 0:
+		return Move.CALL
+	return specials[(attack_count - 1) % specials.size()]
 
 
-func has_clear_shot() -> bool:
+func clear_line() -> bool:
 	var query := PhysicsRayQueryParameters2D.create(hit_center(), hero.hand_position(), 1)
 	return get_world_2d().direct_space_state.intersect_ray(query).is_empty()
 
@@ -244,7 +295,7 @@ func plan_attack(move: Move, direct: Vector2) -> void:
 				threat_points.append(attack_target - sideways * 30.0)
 		Move.STONE:
 			threat_radius = 18.0
-			line_of_zones(5 if boss else 3, 24.0)
+			zone_line(5 if boss else 3, 24.0)
 		Move.FROST:
 			threat_radius = 23.0
 			threat_points.append(attack_target)
@@ -253,7 +304,7 @@ func plan_attack(move: Move, direct: Vector2) -> void:
 				threat_points.append(attack_target - attack_direction * 44.0)
 		Move.FLAME:
 			threat_radius = 19.0
-			line_of_zones(5 if boss else 3, 23.0)
+			zone_line(5 if boss else 3, 23.0)
 		Move.THUNDER:
 			threat_radius = 19.0
 			threat_points.append(attack_target)
@@ -261,9 +312,9 @@ func plan_attack(move: Move, direct: Vector2) -> void:
 			threat_points.append(attack_target - sideways * 40.0)
 
 
-func line_of_zones(count: int, spacing: float) -> void:
-	for index in range(1, count + 1):
-		threat_points.append(global_position + attack_direction * spacing * index)
+func zone_line(count: int, spacing: float) -> void:
+	for i in range(1, count + 1):
+		threat_points.append(global_position + attack_direction * spacing * i)
 
 
 func start_lunge() -> void:
@@ -272,11 +323,13 @@ func start_lunge() -> void:
 
 
 func animate_body(facing: Vector2) -> void:
+	if facing != Vector2.ZERO:
+		face_dir = facing
 	var desired := attack_skin if attack_pose > 0.0 and attack_skin else skins
 	if sprite.texture != desired:
 		sprite.texture = desired
-		sprite.hframes = desired.get_width() / frame_size
-		sprite.vframes = desired.get_height() / frame_size
+		sprite.hframes = maxi(1, int(desired.get_width() / float(frame_size)))
+		sprite.vframes = maxi(1, int(desired.get_height() / float(frame_size)))
 	if boss:
 		sprite.flip_h = facing.x > 0.0
 		if attack_pose > 0.0 and desired == attack_skin:
@@ -301,6 +354,7 @@ func animate_body(facing: Vector2) -> void:
 
 
 func _draw() -> void:
+	# fake shadow under the feet
 	draw_set_transform(Vector2(0, 1), 0, Vector2(1.0, 0.39))
 	draw_circle(Vector2.ZERO, 16.0 if boss else 7.0, Color(0.055, 0.035, 0.05, 0.40))
 	draw_set_transform(Vector2.ZERO)
@@ -309,12 +363,15 @@ func _draw() -> void:
 	if windup > 0.0:
 		var progress := 1.0 - windup / windup_length
 		if not threat_points.is_empty():
-			var radius := threat_radius
 			for point in threat_points:
-				var local := to_local(point)
-				draw_circle(local, radius, Color(THREAT, 0.16))
-				draw_arc(local, radius, 0, TAU, 44, Color(THREAT, 0.7), 1.2, true)
-				draw_arc(local, radius - 3.0, -PI * 0.5, -PI * 0.5 + TAU * progress, 38, THREAT, 1.2, true)
+				var spot := to_local(point)
+				draw_circle(spot, threat_radius, Color(THREAT, 0.16))
+				draw_arc(spot, threat_radius, 0, TAU, 44, Color(THREAT, 0.7), 1.2, true)
+				draw_arc(spot, threat_radius - 3.0, -PI * 0.5, -PI * 0.5 + TAU * progress, 38, THREAT, 1.2, true)
+		elif current_move == Move.CALL:
+			# summoning has no target area: a ring closes in on the caller
+			draw_circle(Vector2.ZERO, 9.0, Color(THREAT, 0.18))
+			draw_arc(Vector2.ZERO, 26.0 - progress * 12.0, 0, TAU, 30, Color(THREAT, 0.85), 1.4, true)
 		else:
 			var length := (92.0 if boss else 57.0) if current_move == Move.POUNCE else 102.0
 			var target := attack_direction * length

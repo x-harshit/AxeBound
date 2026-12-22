@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="StageRules" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://system/axe_run/stage_rules.gd" id="1_rules"]
+
+[resource]
+script = ExtResource("1_rules")
+weapon_name = "Iron Axe"
+weapon_damage = 1
+split_effect = 0
+split_move = 0
+split_radius = 0.0
+split_damage = 0
+split_name = ""
+boss_health = 22
+boss_first_move = 2
+boss_second_move = 1
+boss_third_move = 0
+mob_move_primary = 1
+mob_move_secondary = 1
+elite_second_move = 8
+warden_wave = -1
+palette = Color(0.97, 0.94, 0.83, 1)

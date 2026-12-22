@@ -3,8 +3,8 @@ extends Node2D
 class_name BehaviorFollow
 
 
-## A behavior node which can be add to a character so that it follows 
-## a target, with minimum and maximum distance parameters.
+# Follows a target node while keeping some distance. The parent node needs
+# a move_vector property.
 
 
 @export var active := true:
@@ -29,10 +29,10 @@ class_name BehaviorFollow
 
 var start_pos := Vector2.ZERO
 var parent:Node2D
-var target_pos
+var target_pos: Variant = null
 
 
-func _ready() -> void:
+func _ready():
 	parent = get_parent() as Node2D
 	start_pos = global_position
 	update_process()
@@ -44,7 +44,7 @@ func on_target_teleported():
 		parent.teleported.emit()
 
 
-func _process(delta: float) -> void:
+func _process(delta):
 	if is_instance_valid(target):
 		go_to_pos(target.global_position)
 	elif target_pos != null:
@@ -54,7 +54,7 @@ func _process(delta: float) -> void:
 
 
 func go_to_pos(pos):
-	var dist = sqrt(global_position.distance_squared_to(pos))
+	var dist := global_position.distance_to(pos)
 	if dist > max_dist:
 		parent.move_vector = global_position.direction_to(pos)
 	elif dist < min_dist:

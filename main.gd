@@ -5,7 +5,7 @@ enum StartingScene {TITLE_SCREEN,GAME,AXE_CAMPAIGN}
 
 @export var starting_menu:StartingScene = StartingScene.TITLE_SCREEN
 
-var current_scene:Node
+var current_scene: Node
 
 
 func _ready() -> void:
@@ -24,7 +24,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		launch_scene(load("res://world.tscn"))
 
 
-func launch_scene(packed_scene:PackedScene):
+func launch_scene(packed_scene: PackedScene) -> void:
 	if current_scene:
 		current_scene.queue_free()
 	current_scene = packed_scene.instantiate()

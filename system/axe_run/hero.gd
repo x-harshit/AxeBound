@@ -1,5 +1,13 @@
 extends Character
-class_name AxeHero
+class_name Hero
+
+## Player character of the Returning Axe campaign.
+##
+## Hero extends the template Character (movement + sprite animation) with the
+## campaign mechanics: health hearts, invulnerability frames, a directional
+## dash, the held axe sprite and the charge aura. run.gd owns the hero's
+## inventory-like state (relics) and feeds the modifiers in as plain fields:
+## [member max_health], [member dash_cooldown_scale], [member second_wind_charges].
 
 signal fell
 signal hurt(red_damage: int)
@@ -9,11 +17,21 @@ signal shield_broken
 signal charge_ended
 
 const MAX_HEALTH := 3
+## Hearts the HUD can draw. Ember Heart raises max_health up to this value.
+const MAX_HEARTS := 4
 const CHARGE_DURATION := 10.0
 const DASH_COOLDOWN := 1.65
+const DASH_TIME := 0.17
+const DASH_SPEED := 315.0
+const INVULNERABLE_TIME := 0.85
 const AXE_READY := preload("res://content/axe_run/assets/axe_ready.png")
 
+var max_health := MAX_HEALTH
 var health := MAX_HEALTH
+## Multiplier applied to DASH_COOLDOWN (Windstep relic lowers it).
+var dash_cooldown_scale := 1.0
+## Fatal hits the hero can survive this stage (Second Wind relic).
+var second_wind_charges := 0
 var invulnerable := 0.0
 var throw_pose := 0.0
 var aim_direction := Vector2.DOWN
@@ -47,6 +65,7 @@ func _physics_process(delta: float) -> void:
 	if not active:
 		velocity = Vector2.ZERO
 		return
+
 	invulnerable = maxf(0.0, invulnerable - delta)
 	throw_pose = maxf(0.0, throw_pose - delta)
 	var had_power := power_time > 0.0
@@ -57,19 +76,24 @@ func _physics_process(delta: float) -> void:
 		bonus_heart = false
 	aura_clock += delta
 	queue_redraw()
+
 	dash_remaining = maxf(0.0, dash_remaining - delta)
 	dash_cooldown = maxf(0.0, dash_cooldown - delta)
 	slow_timer = maxf(0.0, slow_timer - delta)
-	var keyboard := Vector2(
+
+	# raw key checks on top of the actions so both the arrow keys and WASD work
+	var keys := Vector2(
 		float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
 		float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W))
 	)
-	move_vector = (Input.get_vector("move_left", "move_right", "move_up", "move_down") + keyboard).limit_length()
+	move_vector = (Input.get_vector("move_left", "move_right", "move_up", "move_down") + keys).limit_length()
+
 	var aim := hand_position().direction_to(get_global_mouse_position())
 	if aim != Vector2.ZERO:
 		aim_direction = aim
+
 	if dash_remaining > 0.0:
-		velocity = dash_direction * 315.0
+		velocity = dash_direction * DASH_SPEED
 		move_and_slide()
 	else:
 		speed = 112.0
@@ -83,10 +107,12 @@ func _physics_process(delta: float) -> void:
 		if step_distance >= 15.0:
 			step_distance -= 15.0
 			stepped.emit(global_position)
+
 	sprite.direction = aim_direction
 	if throw_pose > 0.0:
 		sprite.anim = SpriteCharacter.Anim.ATTACK
 	sprite.modulate.a = 0.47 if invulnerable > 0.0 and int(invulnerable * 17.0) % 2 == 1 else 1.0
+
 	held_axe.visible = axe_in_hand
 	held_axe.show_behind_parent = aim_direction.y < -0.2
 	held_axe.position = Vector2(0, -6) + aim_direction * 8.0
@@ -98,18 +124,23 @@ func _physics_process(delta: float) -> void:
 		held_axe.position.y -= charge_progress * 5.0
 
 
+func dash_cooldown_total() -> float:
+	return DASH_COOLDOWN * dash_cooldown_scale
+
+
 func dash() -> void:
 	if not active or dash_cooldown > 0.0:
 		return
+	# short burst with a small invulnerability window
 	dash_direction = move_vector.normalized() if move_vector != Vector2.ZERO else aim_direction
-	dash_remaining = 0.17
-	dash_cooldown = DASH_COOLDOWN
+	dash_remaining = DASH_TIME
+	dash_cooldown = dash_cooldown_total()
 	invulnerable = maxf(invulnerable, 0.22)
 	dashed.emit()
 
 
 func restore_health(amount: int) -> void:
-	health = mini(MAX_HEALTH, health + amount)
+	health = mini(max_health, health + amount)
 
 
 func hand_position() -> Vector2:
@@ -123,14 +154,21 @@ func receive_damage(amount: int) -> void:
 		bonus_heart = false
 		amount -= 1
 		shield_broken.emit()
+	# Second Wind: a hit that would empty the last heart leaves one instead.
+	if amount > 0 and health - amount <= 0 and second_wind_charges > 0:
+		second_wind_charges -= 1
+		health = 1
+		invulnerable = INVULNERABLE_TIME
+		shield_broken.emit()
+		hurt.emit(0)
+		return
 	health = maxi(0, health - amount)
-	invulnerable = 0.85
+	invulnerable = INVULNERABLE_TIME
 	hurt.emit(amount)
 	if not health:
 		active = false
 		sprite.anim = SpriteCharacter.Anim.DEAD
 		fell.emit()
-
 
 
 func _draw() -> void:
@@ -143,5 +181,5 @@ func _draw() -> void:
 	draw_arc(center, radius, aura_clock * 5.0, aura_clock * 5.0 + TAU * progress, 28, gold, 1.2, true)
 	for spark in 6:
 		var angle := TAU * spark / 6.0 + aura_clock * (6.0 + progress * 3.0)
-		var spark_at := center + Vector2.from_angle(angle) * (radius + sin(aura_clock * 10.0 + spark) * 3.0)
-		draw_circle(spark_at, 1.0 + progress * 0.5, Color(gold, 0.48 + progress * 0.4))
+		var speck := center + Vector2.from_angle(angle) * (radius + sin(aura_clock * 10.0 + spark) * 3.0)
+		draw_circle(speck, 1.0 + progress * 0.5, Color(gold, 0.48 + progress * 0.4))
