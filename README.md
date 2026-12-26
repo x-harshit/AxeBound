@@ -1,53 +1,47 @@
-#AxeBound
+# AxeBound
 
-### About this Game
-
-AxeBound is a 2D pixel art action game in which you fight enemies, beat bosses and move through various stages to get further in the game.
-As you move forward new powers and abilities will become available to help you deal with the tougher enemies and the more difficult boss fights.
-
-This project uses the Ninja Adventure Asset Pack for all of its original art and game assets. The gameplay code and the various other project changes have been developed separately.
+### About This Game
+AxeBound is a 2D pixel art action game where you fight with enemies, defeat bosses and explore different areas as you progress through the game.
+As you progress, you can unlock new abilities that help you fight stronger enemies and take on tougher bosses.
+The game uses art and assets from the Ninja Adventure Asset Pack. I worked on the gameplay code and other parts of the project separately.
 
 ## Why I Made This Game
-
-I wanted to make a pixel art action game where you'd be able to go around various areas, fight enemies and have some pretty tough boss fights.
-The central idea was to provide a simple but fun action experience for the player, with a number of stages to explore and abilities to pick up as you go.
-I also wanted each area to feel like it was part of a bigger adventure rather than just a series of disparate levels.
+I wanted to make my own pixel art game where I could explore different places, fight enemies and have some fun boss fights.
+I thought it would be cool to add new abilities and attacks along the way, so there's always something different to try in each area.
 
 ## Features
-- 2D pixel art action gameplay.
-- Multiple stages and various areas to explore.
-- Enemy encounters and boss fights.
-- Progression system with new abilities.
-- Special attacks and dash mechanics.
-- An ending to complete the adventure.
-- Gameplay systems developed using GDScript.
+- Different areas to explore.
+- Enemies and boss fights.
+- New abilities to unlock.
+- Axe throwing and dash.
+- Triple axe attack.
+- Multiple stages and an ending.
 
 ## How to Play
-The player will be aiming at the mobs with the mouse cursor and will attack by left clicking. For special abilities they can press the spacebar to dash in the direction they're currently facing or press E to activate their main boss killing ability. Pressing E will charge the player up and at the end of the charge they'll be able to throw three axes in the same direction at once. The charged ability only lasts for 10 seconds and has a cooldown before it can be used again.
+Use the mouse to aim at enemies and left-click to attack. You can press Space to dash in the direction the player is facing. Press E to activate the charge ability, which lets you throw three axes in the same direction.
+The charge ability stays active for 10 seconds and then goes on cooldown before you can use it again.
 
-- Dash (Space): Move the player in the selected direction.
-- Charge Ability (E): unleashes a potent attack which allows you to throw three axes in the same direction.
-
-The charge ability has a limited active duration of 10 seconds and then goes into a cooldown before it can be used again.
+- Dash (Space): Move quickly in the direction the player is facing.
+- Charge Ability (E): Throw three axes in the same direction.
 
 ## Controls
-W - move Toward
-S - move Backward
-A - move left
-D - move right
-E - charge up 
-Space Bar - instantly go in player direction (Dash)
-Esc - menu 
+- W - Move forward
+- S - Move backward
+- A - Move left
+- D - Move right
+- E - Charge ability
+- Space Bar - Dash
+- Esc - Open menu
 
 ## Assets & Credits
-The original game art and assets were all sourced from itch.io.
-The main asset pack used in this project is:
+I got the original game art and assets from itch.io.
+The main asset pack I used is:
 **Ninja Adventure Asset Pack**
 - Creators: Pixel-Boy & AAA
 - Source: https://pixel-boy.itch.io/ninja-adventure-asset-pack
 - License: CC0 1.0 Universal
 
-For more information about the assets used, check:
+For more information about the assets used in this project, check:
 `docs/ASSET_ATTRIBUTION.md`
 
 ## Screenshots
@@ -62,11 +56,8 @@ For more information about the assets used, check:
 <img width="1392" height="766" alt="pic 6" src="https://github.com/user-attachments/assets/ac770b8f-7d56-4888-894f-46d8b83028dd" />
 <img width="1378" height="757" alt="pic 7" src="https://github.com/user-attachments/assets/1776df80-2f68-4b65-ad43-1c38901b2ebd" />
 
-
 ## AI Disclosure
-
-I used AI as a learning and tutoring tool during the development phase, primarily to help me understand the concepts and to get some help when I was stuck.
-I wrote the game's code entirely myself and didn't use any AI to generate the code for the project.
+I wrote the game's code myself and didn't use AI to generate the project code.
 
 ## Thank You
 Made with love ❤️
