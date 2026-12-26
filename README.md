@@ -2,33 +2,33 @@
 
 ### About this Game
 
-AxeBound is a 2D pixel-art action game where the player fights enemies, defeats bosses and moves through different stages to progress further in the game.
-As the player moves forward, new powers and abilities become available to help deal with stronger enemies and challenging boss fights.
+AxeBound is a 2D pixel art action game in which you fight enemies, beat bosses and move through various stages to get further in the game.
+As you move forward new powers and abilities will become available to help you deal with the tougher enemies and the more difficult boss fights.
 
-This project uses the Ninja Adventure Asset Pack for its original artwork and game resources. The gameplay code and other project changes have been worked on separately.
+This project uses the Ninja Adventure Asset Pack for all of its original art and game assets. The gameplay code and the various other project changes have been developed separately.
 
 ## Why I Made This Game
 
-I wanted to make a pixel-art action game where players could explore different areas, fight enemies and experience challenging boss battles.
-The main idea was to give players a simple but enjoyable action experience, with different stages to explore and abilities to unlock along the way.
-I also wanted each area to feel like a part of a bigger adventure rather than just a collection of separate levels.
+I wanted to make a pixel art action game where you'd be able to go around various areas, fight enemies and have some pretty tough boss fights.
+The central idea was to provide a simple but fun action experience for the player, with a number of stages to explore and abilities to pick up as you go.
+I also wanted each area to feel like it was part of a bigger adventure rather than just a series of disparate levels.
 
 ## Features
-- 2D pixel-art action gameplay.
-- Multiple stages and different areas to explore.
+- 2D pixel art action gameplay.
+- Multiple stages and various areas to explore.
 - Enemy encounters and boss fights.
 - Progression system with new abilities.
 - Special attacks and dash mechanics.
 - An ending to complete the adventure.
-- Gameplay systems built using GDScript.
+- Gameplay systems developed using GDScript.
 
 ## How to Play
-The player will aim at mobs using the mouse cursor and attack by left-clicking. For special abilities, the player can press the Spacebar to dash in the direction they are facing, or press E to activate their main boss-killing ability. Pressing E charges up the player, granting them the power to throw three axes at the same time in the same direction. However, this charged ability only lasts for 10 seconds and has a cooldown before it can be used again.
+The player will be aiming at the mobs with the mouse cursor and will attack by left clicking. For special abilities they can press the spacebar to dash in the direction they're currently facing or press E to activate their main boss killing ability. Pressing E will charge the player up and at the end of the charge they'll be able to throw three axes in the same direction at once. The charged ability only lasts for 10 seconds and has a cooldown before it can be used again.
 
-- **Dash (Space):** Quickly moves the player in the chosen direction.
-- **Charge Ability (E):** Activates a powerful attack that allows the player to throw three axes in the same direction.
+- Dash (Space): Move the player in the selected direction.
+- Charge Ability (E): unleashes a potent attack which allows you to throw three axes in the same direction.
 
-The charge ability has a limited active duration of 10 seconds and a cooldown before it can be used again.
+The charge ability has a limited active duration of 10 seconds and then goes into a cooldown before it can be used again.
 
 ## Controls
 W - move Toward
@@ -39,15 +39,9 @@ E - charge up
 Space Bar - instantly go in player direction (Dash)
 Esc - menu 
 
-## Built With
-- Godot Engine 4
-- GDScript
-- 
 ## Assets & Credits
-
-The original game artwork and resources were obtained from itch.io.
+The original game art and assets were all sourced from itch.io.
 The main asset pack used in this project is:
-
 **Ninja Adventure Asset Pack**
 - Creators: Pixel-Boy & AAA
 - Source: https://pixel-boy.itch.io/ninja-adventure-asset-pack
@@ -71,9 +65,8 @@ For more information about the assets used, check:
 
 ## AI Disclosure
 
-I used AI as a learning and tutoring tool during development, mainly for understanding concepts and getting help when I was stuck.
-I wrote the game's code myself and did not use AI to generate code for the project.
+I used AI as a learning and tutoring tool during the development phase, primarily to help me understand the concepts and to get some help when I was stuck.
+I wrote the game's code entirely myself and didn't use any AI to generate the code for the project.
 
 ## Thank You
-Thanks for checking out AxeBound and taking the time to explore the project!
 Made with love ❤️
